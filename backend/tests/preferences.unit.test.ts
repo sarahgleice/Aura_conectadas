@@ -13,24 +13,52 @@ describe('AURA Inclusive — Validação unitária de Preferências e Contratos 
     expect(DEFAULT_USER_PREFERENCES).toEqual({
       fontSize: 'medium',
       contrastMode: 'normal',
+      themeMode: 'light',
       reducedMotion: false,
       lineSpacing: 'normal',
       letterSpacing: 'normal',
+      paragraphSpacing: 'normal',
       simplifiedLanguage: false,
       captionsEnabled: false,
       screenReaderOptimized: false,
       keyboardNavigation: false,
+      enhancedFocus: false,
     });
 
     const parsed = userPreferencesSchema.parse({
       ...DEFAULT_USER_PREFERENCES,
       contrastMode: 'high',
+      themeMode: 'high_contrast_light',
       updatedAt: new Date(),
     });
 
     expect(parsed.contrastMode).toBe('high');
+    expect(parsed.themeMode).toBe('high_contrast_light');
     expect(parsed.fontSize).toBe('medium');
     expect(parsed.reducedMotion).toBe(false);
+  });
+
+  it('deve aceitar todos os quatro temas e preferências independentes de espaçamento e foco', () => {
+    for (const themeMode of [
+      'light',
+      'dark',
+      'high_contrast_light',
+      'high_contrast_dark',
+    ] as const) {
+      const res = updatePreferencesBodySchema.safeParse({ themeMode });
+      expect(res.success).toBe(true);
+    }
+
+    const spacingAndFocus = updatePreferencesBodySchema.safeParse({
+      paragraphSpacing: 'expanded',
+      enhancedFocus: true,
+    });
+    expect(spacingAndFocus.success).toBe(true);
+
+    const invalidTheme = updatePreferencesBodySchema.safeParse({
+      themeMode: 'sepia',
+    });
+    expect(invalidTheme.success).toBe(false);
   });
 
   it('deve aceitar atualização parcial com uma ou várias preferências válidas', () => {

@@ -136,7 +136,7 @@ export class GeminiAIProvider implements AIProvider {
           contents,
           generationConfig: {
             temperature: 0.35,
-            maxOutputTokens: 900,
+            maxOutputTokens: 2048,
           },
         }),
       },
@@ -228,7 +228,7 @@ export class GeminiAIProvider implements AIProvider {
           contents: [{ role: 'user', parts }],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 900,
+            maxOutputTokens: 2048,
             responseMimeType: 'application/json',
           },
         }),

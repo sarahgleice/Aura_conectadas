@@ -1,32 +1,91 @@
-:root {
-  /* Paleta oficial AURA */
+:root,
+html[data-aura-theme='light'] {
+  color-scheme: light;
+
+  /* Identidade oficial AURA */
   --aura-indigo: #6555d9;
   --aura-indigo-dark: #4f3fc2;
   --aura-violet: #a18bff;
   --aura-violet-soft: #ece8ff;
-  --aura-offwhite: #f7f6fc;
-  --aura-surface: #ffffff;
-  --aura-surface-alt: #f0eefb;
   --aura-deep-blue: #12112a;
   --aura-deep-blue-mid: #1d1b4b;
+
+  /* Superfícies e fundo */
+  --aura-offwhite: #f7f6fc;
+  --aura-bg: #f7f6fc;
+  --aura-surface: #ffffff;
+  --aura-surface-alt: #f0eefb;
+  --aura-surface-elevated: #ffffff;
+  --aura-input-bg: #ffffff;
+  --aura-signal-bg: rgba(101, 85, 217, 0.08);
+  --aura-table-row-hover: #f5f3fd;
+  --aura-backdrop: rgba(12, 11, 28, 0.56);
+
+  /* Textos e links */
   --aura-text: #181633;
-  --aura-text-muted: #504d73;
+  --aura-text-muted: #4a476b;
+  --aura-link: #4e3ec4;
+  --aura-link-hover: #3728a5;
+  --aura-on-primary: #ffffff;
+  --aura-on-danger: #ffffff;
+
+  /* Ações e controles */
+  --aura-primary-bg: #6555d9;
+  --aura-primary-hover: #4f3fc2;
+  --aura-secondary-bg: #ece8ff;
+  --aura-secondary-hover: #dcd8f2;
+  --aura-secondary-text: #181633;
   --aura-border: #dcd8f2;
+  --aura-border-strong: #9c92db;
+  --aura-control-border-width: 1px;
+  --aura-focus-ring: #6555d9;
+  --aura-focus-ring-offset: #ffffff;
+
+  /* Painéis de marca e navegação (mantêm contraste com aura-logo-full branco) */
+  --aura-brand-panel-bg: linear-gradient(155deg, #12112a 0%, #1d1b4b 58%, #3f319e 100%);
+  --aura-hero-bg: linear-gradient(135deg, #12112a 0%, #1d1b4b 65%, #4938b8 100%);
+  --aura-header-bg: linear-gradient(135deg, #12112a 0%, #1d1b4b 100%);
+  --aura-hero-text: #ffffff;
+  --aura-hero-text-muted: #ded9ff;
+  --aura-hero-caption: #cfc9ff;
+  --aura-hero-badge-bg: rgba(255, 255, 255, 0.16);
+  --aura-hero-badge-text: #ffffff;
+  --aura-hero-badge-border: rgba(255, 255, 255, 0.22);
+
+  --aura-sidebar-bg: #12112a;
+  --aura-sidebar-text: #f4f2ff;
+  --aura-sidebar-text-muted: #d7d2ff;
+  --aura-sidebar-group-title: #a18bff;
+  --aura-sidebar-border: rgba(161, 139, 255, 0.22);
+  --aura-sidebar-hover: rgba(161, 139, 255, 0.16);
+  --aura-sidebar-active-bg: #6555d9;
+  --aura-sidebar-active-text: #ffffff;
 
   /* Estados semânticos */
-  --aura-success: #157a54;
+  --aura-success: #116948;
   --aura-success-bg: #e7f6ef;
-  --aura-warning: #9a5b00;
+  --aura-success-border: #157a54;
+  --aura-warning: #7d4900;
   --aura-warning-bg: #fff5e2;
-  --aura-danger: #b4233b;
+  --aura-warning-border: #9a5b00;
+  --aura-danger: #a61d34;
   --aura-danger-bg: #fdecef;
-  --aura-info: #2c4ec7;
+  --aura-danger-border: #b4233b;
+  --aura-danger-fill: #b4233b;
+  --aura-info: #2342b3;
   --aura-info-bg: #eaf0ff;
+  --aura-info-border: #2c4ec7;
+
+  /* Progresso e gráficos */
+  --aura-progress-bg: #ece8ff;
+  --aura-progress-fill: linear-gradient(90deg, #6555d9, #a18bff);
+  --aura-progress-border: #dcd8f2;
 
   /* Escalas dinâmicas controladas pela AURA Inclusive */
   --aura-font-scale: 1;
   --aura-line-height: 1.55;
   --aura-letter-spacing: 0em;
+  --aura-paragraph-spacing: 0.75rem;
   --aura-transition-duration: 180ms;
 
   --aura-radius-sm: 8px;
@@ -36,4 +95,251 @@
   --aura-shadow-md: 0 10px 30px rgba(18, 17, 42, 0.09);
 
   --aura-font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ==========================================================================
+   Tema 2: Escuro (Noturno Índigo Profundo — sem preto absoluto)
+   ========================================================================== */
+html[data-aura-theme='dark'] {
+  color-scheme: dark;
+
+  --aura-indigo: #a18bff;
+  --aura-indigo-dark: #c0b1ff;
+  --aura-violet: #b6a4ff;
+  --aura-violet-soft: #2a2652;
+  --aura-deep-blue: #12112a;
+  --aura-deep-blue-mid: #1d1b4b;
+
+  --aura-offwhite: #0f0e1f;
+  --aura-bg: #0f0e1f;
+  --aura-surface: #18162e;
+  --aura-surface-alt: #221f3f;
+  --aura-surface-elevated: #28244a;
+  --aura-input-bg: #131126;
+  --aura-signal-bg: rgba(161, 139, 255, 0.14);
+  --aura-table-row-hover: #242144;
+  --aura-backdrop: rgba(6, 5, 16, 0.74);
+
+  --aura-text: #f3f1ff;
+  --aura-text-muted: #c3bde8;
+  --aura-link: #b8a6ff;
+  --aura-link-hover: #dcd3ff;
+  --aura-on-primary: #ffffff;
+  --aura-on-danger: #ffffff;
+
+  --aura-primary-bg: #6555d9;
+  --aura-primary-hover: #5646ca;
+  --aura-secondary-bg: #2a2652;
+  --aura-secondary-hover: #38336b;
+  --aura-secondary-text: #f3f1ff;
+  --aura-border: #3d386b;
+  --aura-border-strong: #6e65b5;
+  --aura-control-border-width: 1px;
+  --aura-focus-ring: #a18bff;
+  --aura-focus-ring-offset: #18162e;
+
+  --aura-brand-panel-bg: linear-gradient(155deg, #0d0c1c 0%, #19163b 58%, #342882 100%);
+  --aura-hero-bg: linear-gradient(135deg, #151332 0%, #231f58 65%, #4233a1 100%);
+  --aura-header-bg: linear-gradient(135deg, #110f26 0%, #1d1b4b 100%);
+  --aura-hero-text: #f7f5ff;
+  --aura-hero-text-muted: #ded9ff;
+  --aura-hero-caption: #cfc9ff;
+  --aura-hero-badge-bg: rgba(161, 139, 255, 0.22);
+  --aura-hero-badge-text: #ffffff;
+  --aura-hero-badge-border: rgba(161, 139, 255, 0.45);
+
+  --aura-sidebar-bg: #131129;
+  --aura-sidebar-text: #f3f1ff;
+  --aura-sidebar-text-muted: #c9c3eb;
+  --aura-sidebar-group-title: #b8a6ff;
+  --aura-sidebar-border: rgba(161, 139, 255, 0.24);
+  --aura-sidebar-hover: rgba(161, 139, 255, 0.18);
+  --aura-sidebar-active-bg: #6555d9;
+  --aura-sidebar-active-text: #ffffff;
+
+  --aura-success: #6ee7b7;
+  --aura-success-bg: #103427;
+  --aura-success-border: #34d399;
+  --aura-warning: #fcd34d;
+  --aura-warning-bg: #36260b;
+  --aura-warning-border: #f59e0b;
+  --aura-danger: #ff8fa3;
+  --aura-danger-bg: #3b1320;
+  --aura-danger-border: #f43f5e;
+  --aura-danger-fill: #c82342;
+  --aura-info: #93c5fd;
+  --aura-info-bg: #162749;
+  --aura-info-border: #60a5fa;
+
+  --aura-progress-bg: #2a2652;
+  --aura-progress-fill: linear-gradient(90deg, #7968f2, #b8a6ff);
+  --aura-progress-border: #49437d;
+
+  --aura-shadow-sm: 0 2px 12px rgba(4, 3, 14, 0.35);
+  --aura-shadow-md: 0 12px 32px rgba(4, 3, 14, 0.5);
+}
+
+/* ==========================================================================
+   Tema 3: Alto Contraste Claro
+   ========================================================================== */
+html[data-aura-theme='high_contrast_light'] {
+  color-scheme: light;
+
+  --aura-indigo: #2b1c9c;
+  --aura-indigo-dark: #1f137a;
+  --aura-violet: #5944db;
+  --aura-violet-soft: #e4defe;
+  --aura-deep-blue: #12112a;
+  --aura-deep-blue-mid: #1d1b4b;
+
+  --aura-offwhite: #ffffff;
+  --aura-bg: #ffffff;
+  --aura-surface: #ffffff;
+  --aura-surface-alt: #f1effc;
+  --aura-surface-elevated: #ffffff;
+  --aura-input-bg: #ffffff;
+  --aura-signal-bg: #ece8ff;
+  --aura-table-row-hover: #ece8ff;
+  --aura-backdrop: rgba(9, 7, 26, 0.72);
+
+  --aura-text: #09071a;
+  --aura-text-muted: #26214a;
+  --aura-link: #2b1c9c;
+  --aura-link-hover: #140b63;
+  --aura-on-primary: #ffffff;
+  --aura-on-danger: #ffffff;
+
+  --aura-primary-bg: #2b1c9c;
+  --aura-primary-hover: #1f137a;
+  --aura-secondary-bg: #e4defe;
+  --aura-secondary-hover: #d1c7fc;
+  --aura-secondary-text: #09071a;
+  --aura-border: #1f1854;
+  --aura-border-strong: #09071a;
+  --aura-control-border-width: 2px;
+  --aura-focus-ring: #0044cc;
+  --aura-focus-ring-offset: #ffffff;
+
+  --aura-brand-panel-bg: #12112a;
+  --aura-hero-bg: #12112a;
+  --aura-header-bg: #12112a;
+  --aura-hero-text: #ffffff;
+  --aura-hero-text-muted: #f2efff;
+  --aura-hero-caption: #f2efff;
+  --aura-hero-badge-bg: #2b1c9c;
+  --aura-hero-badge-text: #ffffff;
+  --aura-hero-badge-border: #ffffff;
+
+  --aura-sidebar-bg: #12112a;
+  --aura-sidebar-text: #ffffff;
+  --aura-sidebar-text-muted: #f2efff;
+  --aura-sidebar-group-title: #e0d6ff;
+  --aura-sidebar-border: #a18bff;
+  --aura-sidebar-hover: #292266;
+  --aura-sidebar-active-bg: #ffffff;
+  --aura-sidebar-active-text: #09071a;
+
+  --aura-success: #064e32;
+  --aura-success-bg: #e6f9f0;
+  --aura-success-border: #064e32;
+  --aura-warning: #5e3400;
+  --aura-warning-bg: #fff4d6;
+  --aura-warning-border: #5e3400;
+  --aura-danger: #7f0b22;
+  --aura-danger-bg: #ffe8ec;
+  --aura-danger-border: #7f0b22;
+  --aura-danger-fill: #8c0c26;
+  --aura-info: #0d2f8a;
+  --aura-info-bg: #e8efff;
+  --aura-info-border: #0d2f8a;
+
+  --aura-progress-bg: #e4defe;
+  --aura-progress-fill: #2b1c9c;
+  --aura-progress-border: #1f1854;
+
+  --aura-shadow-sm: none;
+  --aura-shadow-md: 0 0 0 2px #1f1854;
+}
+
+/* ==========================================================================
+   Tema 4: Alto Contraste Escuro (e fallback legado data-aura-contrast='high')
+   ========================================================================== */
+html[data-aura-theme='high_contrast_dark'],
+html[data-aura-contrast='high']:not([data-aura-theme]) {
+  color-scheme: dark;
+
+  --aura-indigo: #c8baff;
+  --aura-indigo-dark: #dfd6ff;
+  --aura-violet: #dfd6ff;
+  --aura-violet-soft: #282254;
+  --aura-deep-blue: #090814;
+  --aura-deep-blue-mid: #141133;
+
+  --aura-offwhite: #090814;
+  --aura-bg: #090814;
+  --aura-surface: #110f24;
+  --aura-surface-alt: #1b1838;
+  --aura-surface-elevated: #181533;
+  --aura-input-bg: #090814;
+  --aura-signal-bg: #221d47;
+  --aura-table-row-hover: #25204d;
+  --aura-backdrop: rgba(0, 0, 0, 0.84);
+
+  --aura-text: #ffffff;
+  --aura-text-muted: #ece8ff;
+  --aura-link: #d3c7ff;
+  --aura-link-hover: #ffffff;
+  --aura-on-primary: #090814;
+  --aura-on-danger: #090814;
+
+  --aura-primary-bg: #c8baff;
+  --aura-primary-hover: #dfd6ff;
+  --aura-secondary-bg: #282254;
+  --aura-secondary-hover: #3a3275;
+  --aura-secondary-text: #ffffff;
+  --aura-border: #b8a6ff;
+  --aura-border-strong: #ffffff;
+  --aura-control-border-width: 2px;
+  --aura-focus-ring: #ffd166;
+  --aura-focus-ring-offset: #090814;
+
+  --aura-brand-panel-bg: #0d0b20;
+  --aura-hero-bg: #110f29;
+  --aura-header-bg: #0d0b20;
+  --aura-hero-text: #ffffff;
+  --aura-hero-text-muted: #f2efff;
+  --aura-hero-caption: #f2efff;
+  --aura-hero-badge-bg: #282254;
+  --aura-hero-badge-text: #ffffff;
+  --aura-hero-badge-border: #d3c7ff;
+
+  --aura-sidebar-bg: #0d0b20;
+  --aura-sidebar-text: #ffffff;
+  --aura-sidebar-text-muted: #ece8ff;
+  --aura-sidebar-group-title: #ffd166;
+  --aura-sidebar-border: #b8a6ff;
+  --aura-sidebar-hover: #282254;
+  --aura-sidebar-active-bg: #c8baff;
+  --aura-sidebar-active-text: #090814;
+
+  --aura-success: #7ef2c0;
+  --aura-success-bg: #0b2e21;
+  --aura-success-border: #7ef2c0;
+  --aura-warning: #ffe082;
+  --aura-warning-bg: #332304;
+  --aura-warning-border: #ffe082;
+  --aura-danger: #ff99ac;
+  --aura-danger-bg: #380d18;
+  --aura-danger-border: #ff99ac;
+  --aura-danger-fill: #ff8fa3;
+  --aura-info: #a6c8ff;
+  --aura-info-bg: #102247;
+  --aura-info-border: #a6c8ff;
+
+  --aura-progress-bg: #1b1838;
+  --aura-progress-fill: #c8baff;
+  --aura-progress-border: #b8a6ff;
+
+  --aura-shadow-sm: none;
+  --aura-shadow-md: 0 0 0 2px #b8a6ff;
 }

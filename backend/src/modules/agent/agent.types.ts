@@ -31,6 +31,13 @@ export interface RecommendedKnowledgePill {
   reason: string;
 }
 
+export interface RecommendedLearningTrack {
+  id: string;
+  slug: string;
+  title: string;
+  categoryName: string;
+}
+
 export interface AgentStructuredGuidance {
   summary: string;
   immediateActions: string[];
@@ -50,6 +57,7 @@ export interface AgentExecutionMetadata {
   promptInjectionDetected: boolean;
   recommendedLessons: RecommendedLumeLesson[];
   recommendedPills?: RecommendedKnowledgePill[];
+  recommendedTracks?: RecommendedLearningTrack[];
   identifiedSignals?: IdentifiedSituationSignal[];
   matchedThreatPatterns?: MatchedThreatPattern[];
   attachmentMeta?: ValidatedAttachmentMeta | null;

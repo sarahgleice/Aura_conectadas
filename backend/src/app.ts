@@ -32,6 +32,8 @@ import { registerSocialRoutes } from './modules/social/social.routes.js';
 import { createSocialService } from './modules/social/social.service.js';
 import { registerThreatsRoutes } from './modules/threats/threats.routes.js';
 import { createThreatsService } from './modules/threats/threats.service.js';
+import { registerTracksRoutes } from './modules/tracks/tracks.routes.js';
+import { createTracksService } from './modules/tracks/tracks.service.js';
 import { registerUsersRoutes } from './modules/users/users.routes.js';
 import { createUsersService } from './modules/users/users.service.js';
 import { registerSecurityPlugins } from './plugins/security.js';
@@ -91,6 +93,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const safetyBumpsService = createSafetyBumpsService(prismaClient, aiProvider);
   const remindersService = createRemindersService(prismaClient);
   const forumService = createForumService(prismaClient);
+  const tracksService = createTracksService(prismaClient);
 
   const usersService = createUsersService(prismaClient, preferencesService, knowledgeService);
   const dashboardService = createDashboardService(
@@ -115,6 +118,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await registerRemindersRoutes(app, { remindersService, authMiddlewares });
   await registerForumRoutes(app, { forumService, authMiddlewares });
   await registerProtectionRoutes(app, { authMiddlewares });
+  await registerTracksRoutes(app, { tracksService, authMiddlewares });
 
   return app;
 }

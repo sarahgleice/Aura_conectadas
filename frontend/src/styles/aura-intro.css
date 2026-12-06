@@ -1,0 +1,855 @@
+/* ==========================================================================
+   AURA Cinematic Opening Sequence
+   6 scenes: Awakening -> Color Convergence -> Symbol Formation -> Rotation
+             -> Single Star Blink -> Home Reveal
+   Palette: Deep Blue (#12112a / #1d1b4b), Indigo (#6555d9), Violet (#a18bff)
+   ========================================================================== */
+
+.aura-app-stage--pre-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+.aura-app-stage--revealing {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fullscreen overlay backdrop */
+.aura-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, #1d1b4b 0%, #12112a 52%, #0a0919 100%);
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 1;
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aura-intro--revealing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle atmospheric depth layers (Scene 1+) */
+.aura-intro__atmosphere {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(101, 85, 217, 0.16) 0%, rgba(18, 17, 42, 0) 48%),
+    radial-gradient(circle at 30% 35%, rgba(161, 139, 255, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 72% 65%, rgba(101, 85, 217, 0.09) 0%, transparent 48%);
+}
+
+.aura-intro__depth-rings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(280px, 52vmin, 560px);
+  height: clamp(280px, 52vmin, 560px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(161, 139, 255, 0.08) 0%,
+    rgba(101, 85, 217, 0.04) 44%,
+    transparent 72%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(161, 139, 255, 0.09),
+    0 0 90px rgba(101, 85, 217, 0.14);
+}
+
+/* Scene 1: Center awakening light point */
+.aura-intro__spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(218, 207, 255, 0.85) 36%,
+    rgba(161, 139, 255, 0.35) 68%,
+    rgba(101, 85, 217, 0) 100%
+  );
+  box-shadow:
+    0 0 22px 6px rgba(161, 139, 255, 0.55),
+    0 0 54px 16px rgba(101, 85, 217, 0.28);
+}
+
+/* Scene 2: Full-viewport converging color beams */
+.aura-intro__beams {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.aura-intro__beam-trail,
+.aura-intro__beam-core {
+  fill: none;
+  opacity: 0;
+}
+
+.aura-intro__beam-trail {
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 34 140;
+  stroke-dashoffset: 34;
+}
+
+.aura-intro__beam-core {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 18 140;
+  stroke-dashoffset: 18;
+}
+
+.aura-intro__beam-trail--harmonic {
+  stroke-width: 7;
+  stroke-dasharray: 28 140;
+  stroke-dashoffset: 28;
+}
+
+.aura-intro__beam-core--harmonic {
+  stroke-width: 1.5;
+  stroke-dasharray: 14 140;
+  stroke-dashoffset: 14;
+}
+
+/* Centered symbol stage */
+.aura-intro__stage-wrap {
+  position: relative;
+  width: clamp(148px, 24vmin, 232px);
+  height: clamp(148px, 24vmin, 232px);
+  display: grid;
+  place-items: center;
+  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aura-intro--revealing .aura-intro__stage-wrap {
+  transform: scale(1.05);
+}
+
+/* Soft halo behind symbol (Scene 3 pulse & steady presence) */
+.aura-intro__halo {
+  position: absolute;
+  inset: -26%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(161, 139, 255, 0.34) 0%,
+    rgba(101, 85, 217, 0.22) 38%,
+    rgba(18, 17, 42, 0) 72%
+  );
+  filter: blur(18px);
+}
+
+/* Scene 4 directional sheen during 360 rotation */
+.aura-intro__rotational-sheen {
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from 210deg at 50% 50%,
+    rgba(101, 85, 217, 0) 0deg,
+    rgba(161, 139, 255, 0.34) 55deg,
+    rgba(255, 255, 255, 0.16) 95deg,
+    rgba(101, 85, 217, 0.18) 150deg,
+    rgba(101, 85, 217, 0) 240deg,
+    rgba(101, 85, 217, 0) 360deg
+  );
+  mask-image: radial-gradient(circle, transparent 34%, rgba(0, 0, 0, 0.9) 56%, transparent 74%);
+  -webkit-mask-image: radial-gradient(circle, transparent 34%, rgba(0, 0, 0, 0.9) 56%, transparent 74%);
+  filter: blur(8px);
+}
+
+/* Scene 3 breath + Scene 4 rotator containers */
+.aura-intro__breath {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+}
+
+.aura-intro__rotator {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+}
+
+.aura-intro__symbol-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Non-destructive SVG masked layers of the original aura-symbol.png */
+.aura-intro__layer {
+  opacity: 0;
+  transform-origin: 126px 126px;
+}
+
+.aura-intro__layer--star {
+  transform-origin: 127px 125.5px;
+}
+
+.aura-intro__layer--full {
+  opacity: 0;
+}
+
+.aura-intro__layer--star-flash {
+  opacity: 0;
+  transform-origin: 127px 125.5px;
+  pointer-events: none;
+}
+
+/* Scene 5: Delicate optical glint strictly aligned to the original star center (127/252=50.4%, 125.5/252=49.8%) */
+.aura-intro__star-glint {
+  position: absolute;
+  left: 50.4%;
+  top: 49.8%;
+  width: 56%;
+  height: 56%;
+  transform: translate(-50%, -50%) scale(0.45);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.aura-intro__star-glint-core {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(232, 224, 255, 0.7) 34%,
+    rgba(161, 139, 255, 0.25) 62%,
+    transparent 100%
+  );
+  filter: blur(4px);
+}
+
+.aura-intro__star-glint-h,
+.aura-intro__star-glint-v {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(218, 206, 255, 0.72) 34%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(218, 206, 255, 0.72) 66%,
+    transparent 100%
+  );
+}
+
+.aura-intro__star-glint-h {
+  width: 100%;
+  height: 2px;
+}
+
+.aura-intro__star-glint-v {
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(218, 206, 255, 0.72) 34%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(218, 206, 255, 0.72) 66%,
+    transparent 100%
+  );
+}
+
+/* Scene 6: Soft radial background light expansion */
+.aura-intro__light-expand {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 72vmax;
+  height: 72vmax;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.25);
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(161, 139, 255, 0.38) 0%,
+    rgba(101, 85, 217, 0.26) 35%,
+    rgba(29, 27, 75, 0.12) 64%,
+    transparent 82%
+  );
+  filter: blur(28px);
+}
+
+.aura-intro--revealing .aura-intro__light-expand {
+  animation: auraLightExpand 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Discreet accessible skip control */
+.aura-intro__skip {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  padding: 0.45rem 0.85rem;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(161, 139, 255, 0.22);
+  background: rgba(18, 17, 42, 0.55);
+  color: rgba(222, 217, 255, 0.65);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.aura-intro__skip:hover,
+.aura-intro__skip:focus-visible {
+  color: #ffffff;
+  border-color: rgba(161, 139, 255, 0.65);
+  background: rgba(29, 27, 75, 0.85);
+}
+
+/* ==========================================================================
+   Active Choreography Timings (Triggered when image is decoded)
+   ========================================================================== */
+
+.aura-intro--active .aura-intro__atmosphere {
+  animation: auraAtmosphereIn 1400ms ease-out 0ms forwards;
+}
+
+.aura-intro--active .aura-intro__depth-rings {
+  animation: auraDepthRings 5000ms cubic-bezier(0.25, 0.1, 0.25, 1) 120ms forwards;
+}
+
+.aura-intro--active .aura-intro__spark {
+  animation: auraCenterSpark 2250ms cubic-bezier(0.32, 0.04, 0.2, 1) 150ms forwards;
+}
+
+/* Scene 2 beams */
+.aura-intro--active .aura-intro__beam-trail--1 {
+  animation: auraBeamTrail 1350ms cubic-bezier(0.32, 0.02, 0.18, 1) 750ms forwards;
+}
+.aura-intro--active .aura-intro__beam-core--1 {
+  animation: auraBeamCore 1350ms cubic-bezier(0.32, 0.02, 0.18, 1) 750ms forwards;
+}
+
+.aura-intro--active .aura-intro__beam-trail--2 {
+  animation: auraBeamTrail 1350ms cubic-bezier(0.32, 0.02, 0.18, 1) 850ms forwards;
+}
+.aura-intro--active .aura-intro__beam-core--2 {
+  animation: auraBeamCore 1350ms cubic-bezier(0.32, 0.02, 0.18, 1) 850ms forwards;
+}
+
+.aura-intro--active .aura-intro__beam-trail--3 {
+  animation: auraBeamTrail 1350ms cubic-bezier(0.32, 0.02, 0.18, 1) 950ms forwards;
+}
+.aura-intro--active .aura-intro__beam-core--3 {
+  animation: auraBeamCore 1350ms cubic-bezier(0.32, 0.02, 0.18, 1) 950ms forwards;
+}
+
+.aura-intro--active .aura-intro__beam-trail--4 {
+  animation: auraBeamTrail 1350ms cubic-bezier(0.32, 0.02, 0.18, 1) 1050ms forwards;
+}
+.aura-intro--active .aura-intro__beam-core--4 {
+  animation: auraBeamCore 1350ms cubic-bezier(0.32, 0.02, 0.18, 1) 1050ms forwards;
+}
+
+.aura-intro--active .aura-intro__beam-trail--h1 {
+  animation: auraBeamTrailHarmonic 1300ms cubic-bezier(0.32, 0.02, 0.18, 1) 900ms forwards;
+}
+.aura-intro--active .aura-intro__beam-core--h1 {
+  animation: auraBeamCoreHarmonic 1300ms cubic-bezier(0.32, 0.02, 0.18, 1) 900ms forwards;
+}
+
+.aura-intro--active .aura-intro__beam-trail--h2 {
+  animation: auraBeamTrailHarmonic 1300ms cubic-bezier(0.32, 0.02, 0.18, 1) 1000ms forwards;
+}
+.aura-intro--active .aura-intro__beam-core--h2 {
+  animation: auraBeamCoreHarmonic 1300ms cubic-bezier(0.32, 0.02, 0.18, 1) 1000ms forwards;
+}
+
+/* Scene 3 progressive formation of original symbol layers */
+.aura-intro--active .aura-intro__layer--outer {
+  animation:
+    auraLayerOuterIn 600ms cubic-bezier(0.22, 1, 0.36, 1) 1500ms forwards,
+    auraLayerHandOff 240ms ease-out 2480ms forwards;
+}
+
+.aura-intro--active .aura-intro__layer--petals-1 {
+  animation:
+    auraLayerPetalIn 600ms cubic-bezier(0.22, 1, 0.36, 1) 1700ms forwards,
+    auraLayerHandOff 240ms ease-out 2480ms forwards;
+}
+
+.aura-intro--active .aura-intro__layer--petals-2 {
+  animation:
+    auraLayerPetalIn 600ms cubic-bezier(0.22, 1, 0.36, 1) 1900ms forwards,
+    auraLayerHandOff 240ms ease-out 2480ms forwards;
+}
+
+.aura-intro--active .aura-intro__layer--star {
+  animation:
+    auraLayerStarIn 450ms cubic-bezier(0.22, 1, 0.36, 1) 2200ms forwards,
+    auraLayerHandOff 240ms ease-out 2520ms forwards;
+}
+
+.aura-intro--active .aura-intro__layer--full {
+  animation: auraLayerFullIn 260ms ease-out 2440ms forwards;
+}
+
+/* Scene 3 completion pulse */
+.aura-intro--active .aura-intro__halo {
+  animation: auraHaloPresence 3600ms cubic-bezier(0.25, 0.1, 0.25, 1) 1600ms forwards;
+}
+
+.aura-intro--active .aura-intro__breath {
+  animation:
+    auraBreathPulse 380ms cubic-bezier(0.37, 0, 0.63, 1) 2600ms forwards,
+    auraRotationBreath 1250ms cubic-bezier(0.45, 0, 0.55, 1) 2950ms forwards;
+}
+
+/* Scene 4 smooth 360 rotation & subtle ambient sheen */
+.aura-intro--active .aura-intro__rotator {
+  animation: auraSymbolRotate 1250ms cubic-bezier(0.68, 0, 0.22, 1) 2950ms forwards;
+}
+
+.aura-intro--active .aura-intro__rotational-sheen {
+  animation: auraRotationalSheen 1250ms cubic-bezier(0.45, 0, 0.55, 1) 2950ms forwards;
+}
+
+/* Scene 5 single delicate star blink */
+.aura-intro--active .aura-intro__layer--star-flash {
+  animation: auraStarBlink 550ms cubic-bezier(0.25, 0.1, 0.25, 1) 4250ms forwards;
+}
+
+.aura-intro--active .aura-intro__star-glint {
+  animation: auraStarGlint 480ms cubic-bezier(0.22, 1, 0.36, 1) 4300ms forwards;
+}
+
+/* ==========================================================================
+   Keyframes
+   ========================================================================== */
+
+@keyframes auraAtmosphereIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes auraDepthRings {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.84);
+  }
+  20% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+  100% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@keyframes auraCenterSpark {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  24% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  58% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+  88% {
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
+@keyframes auraBeamTrail {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 34;
+  }
+  16% {
+    opacity: 0.52;
+  }
+  72% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -106;
+  }
+}
+
+@keyframes auraBeamCore {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 18;
+  }
+  18% {
+    opacity: 0.94;
+  }
+  74% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -102;
+  }
+}
+
+@keyframes auraBeamTrailHarmonic {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 28;
+  }
+  20% {
+    opacity: 0.36;
+  }
+  72% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -104;
+  }
+}
+
+@keyframes auraBeamCoreHarmonic {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 14;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  74% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -102;
+  }
+}
+
+@keyframes auraLayerOuterIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auraLayerPetalIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes auraLayerStarIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auraLayerFullIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes auraLayerHandOff {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes auraHaloPresence {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  28% {
+    opacity: 0.65;
+    transform: scale(0.98);
+  }
+  36% {
+    opacity: 0.92;
+    transform: scale(1.08);
+  }
+  52% {
+    opacity: 0.58;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+}
+
+@keyframes auraBreathPulse {
+  0% {
+    transform: scale(1);
+  }
+  48% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes auraRotationBreath {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes auraSymbolRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auraRotationalSheen {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.96);
+  }
+  28% {
+    opacity: 0.72;
+  }
+  72% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(360deg) scale(1.02);
+  }
+}
+
+@keyframes auraStarBlink {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  34% {
+    opacity: 1;
+    transform: scale(1.12);
+    filter: brightness(2) drop-shadow(0 0 10px rgba(255, 255, 255, 0.95))
+      drop-shadow(0 0 22px rgba(161, 139, 255, 0.88));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes auraStarGlint {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  38% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
+@keyframes auraLightExpand {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25);
+  }
+  42% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.8);
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion & Accessibility Support
+   ========================================================================== */
+
+.aura-intro--reduced .aura-intro__atmosphere {
+  opacity: 0.9;
+  animation: none;
+}
+
+.aura-intro--reduced .aura-intro__depth-rings,
+.aura-intro--reduced .aura-intro__spark,
+.aura-intro--reduced .aura-intro__beams,
+.aura-intro--reduced .aura-intro__rotational-sheen,
+.aura-intro--reduced .aura-intro__layer--outer,
+.aura-intro--reduced .aura-intro__layer--petals-1,
+.aura-intro--reduced .aura-intro__layer--petals-2,
+.aura-intro--reduced .aura-intro__layer--star,
+.aura-intro--reduced .aura-intro__layer--star-flash,
+.aura-intro--reduced .aura-intro__star-glint,
+.aura-intro--reduced .aura-intro__light-expand {
+  display: none;
+}
+
+.aura-intro--reduced .aura-intro__halo {
+  opacity: 0.45;
+  animation: none;
+}
+
+.aura-intro--reduced .aura-intro__layer--full {
+  opacity: 1;
+  animation: none;
+}
+
+.aura-intro--reduced {
+  transition: opacity 300ms ease-out;
+}
+
+.aura-intro--reduced.aura-intro--revealing .aura-intro__stage-wrap {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura-app-stage--pre-reveal {
+    transform: none;
+  }
+
+  .aura-app-stage--revealing {
+    transition: opacity 280ms ease-out;
+  }
+
+  .aura-intro {
+    transition: opacity 300ms ease-out;
+  }
+
+  .aura-intro__atmosphere {
+    opacity: 0.9;
+    animation: none !important;
+  }
+
+  .aura-intro__depth-rings,
+  .aura-intro__spark,
+  .aura-intro__beams,
+  .aura-intro__rotational-sheen,
+  .aura-intro__layer--outer,
+  .aura-intro__layer--petals-1,
+  .aura-intro__layer--petals-2,
+  .aura-intro__layer--star,
+  .aura-intro__layer--star-flash,
+  .aura-intro__star-glint,
+  .aura-intro__light-expand {
+    display: none !important;
+  }
+
+  .aura-intro__halo {
+    opacity: 0.45 !important;
+    animation: none !important;
+  }
+
+  .aura-intro__layer--full {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+
+  .aura-intro--revealing .aura-intro__stage-wrap {
+    transform: none !important;
+  }
+}
+
+html[data-aura-reduced-motion='true'] .aura-app-stage--pre-reveal {
+  transform: none;
+}
+
+html[data-aura-reduced-motion='true'] .aura-intro__layer--full {
+  opacity: 1 !important;
+}

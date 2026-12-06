@@ -1,6 +1,9 @@
 import type { AttentionLevel, Prisma, PrismaClient } from '@prisma/client';
 import type { SendMessageAttachmentInput } from '../agent/agent.types.js';
-import { buildAuraKnowledgeContext } from '../agent/knowledge-grounding.js';
+import {
+  buildAuraKnowledgeContext,
+  matchTracksByPillCategories,
+} from '../agent/knowledge-grounding.js';
 import { maskPersonalDataForExternalAI } from '../agent/privacy-sanitizer.js';
 import type { AIProvider } from '../agent/providers/ai-provider.types.js';
 import {
@@ -37,6 +40,12 @@ export interface SafetyCheckDto {
     slug: string;
     title: string;
     category: string;
+  }>;
+  recommendedTracks?: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    categoryName: string;
   }>;
   matchedThreatPatterns: Array<{
     indicatorId: string;
@@ -195,6 +204,10 @@ export function createSafetyBumpsService(
       const pills = finalPillSlugs
         .map((s) => grounding.pillsBySlug.get(s))
         .filter((p): p is NonNullable<typeof p> => Boolean(p));
+      const recommendedTracks = matchTracksByPillCategories(
+        grounding.availableTracks,
+        pills.map((p) => p.category)
+      );
 
       const inputType =
         text && validatedAttachment
@@ -270,6 +283,7 @@ export function createSafetyBumpsService(
         signals: signalsList,
         practicalActions: Array.from(actionsSet).slice(0, 6),
         recommendedPills: pills,
+        recommendedTracks,
         matchedThreatPatterns: matchedThreats.map((t) => ({
           indicatorId: t.indicatorId,
           category: t.category,

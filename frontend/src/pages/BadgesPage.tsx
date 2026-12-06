@@ -142,7 +142,14 @@ export function BadgesPage() {
                   </span>
                   <strong>+{badge.pointsBonus} pts</strong>
                 </div>
-                <div className="progress-track">
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label={`Progresso de ${badge.name}`}
+                  aria-valuenow={percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
                   <div className="progress-fill" style={{ width: `${percent}%` }} />
                 </div>
                 {badge.earned && badge.earnedAt && (

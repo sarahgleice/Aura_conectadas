@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   Bot,
+  GraduationCap,
   History,
   ImagePlus,
   ShieldAlert,
@@ -368,6 +369,24 @@ export function SafetyBumpsPage() {
                   <Link key={pill.id} to={`/pills/${pill.id}`} className="btn btn-secondary">
                     <BookOpen size={15} aria-hidden="true" />
                     <span>{pill.title}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {latestResult.recommendedTracks && latestResult.recommendedTracks.length > 0 && (
+            <div className="stack" style={{ gap: '0.5rem' }}>
+              <strong>Trilhas de Aprendizado recomendadas:</strong>
+              <div className="row" style={{ flexWrap: 'wrap' }}>
+                {latestResult.recommendedTracks.map((track) => (
+                  <Link
+                    key={track.id}
+                    to={`/trilhas/${track.slug}`}
+                    className="btn btn-secondary"
+                  >
+                    <GraduationCap size={15} aria-hidden="true" />
+                    <span>{track.title}</span>
                   </Link>
                 ))}
               </div>

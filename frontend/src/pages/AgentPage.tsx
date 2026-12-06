@@ -4,6 +4,7 @@ import {
   Archive,
   BookOpen,
   Bot,
+  GraduationCap,
   ImagePlus,
   Plus,
   Send,
@@ -496,15 +497,7 @@ export function AgentPage() {
                               Sinais identificados e explicação:
                             </strong>
                             {msg.metadata.identifiedSignals.map((sig) => (
-                              <div
-                                key={sig.code}
-                                style={{
-                                  fontSize: '0.86rem',
-                                  padding: '0.45rem 0.6rem',
-                                  background: 'rgba(101, 85, 217, 0.08)',
-                                  borderRadius: '8px',
-                                }}
-                              >
+                              <div key={sig.code} className="signal-callout">
                                 <strong>{sig.label}:</strong> {sig.whyItMatters}
                               </div>
                             ))}
@@ -530,6 +523,22 @@ export function AgentPage() {
                               >
                                 <BookOpen size={14} aria-hidden="true" />
                                 <span>Pílula: {pill.title}</span>
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+
+                      {msg.metadata?.recommendedTracks &&
+                        msg.metadata.recommendedTracks.length > 0 && (
+                          <div className="row" style={{ flexWrap: 'wrap', gap: '0.4rem' }}>
+                            {msg.metadata.recommendedTracks.map((track) => (
+                              <Link
+                                key={track.id}
+                                to={`/trilhas/${track.slug}`}
+                                className="btn btn-secondary"
+                              >
+                                <GraduationCap size={14} aria-hidden="true" />
+                                <span>Trilha: {track.title}</span>
                               </Link>
                             ))}
                           </div>

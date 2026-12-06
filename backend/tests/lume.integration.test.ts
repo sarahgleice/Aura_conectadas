@@ -637,7 +637,7 @@ describe('Passo 4 — LUME: Trilhas, Lições, Desafios, Gamificação, Certific
       const integratedModules = dash.modules.filter(
         (m) => m.key !== 'knowledge_pills' && m.key !== 'aura_agent'
       );
-      expect(integratedModules).toHaveLength(8);
+      expect(integratedModules).toHaveLength(9);
       for (const mod of integratedModules) {
         expect(mod.status).toBe('available');
         expect(mod.metrics.itemsCount).toBeGreaterThanOrEqual(0);

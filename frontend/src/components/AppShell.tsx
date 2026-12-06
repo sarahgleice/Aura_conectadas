@@ -8,6 +8,7 @@ import {
   Bot,
   Brain,
   Compass,
+  GraduationCap,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -16,12 +17,14 @@ import {
   Radar,
   ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
   Trophy,
   User,
   Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { AccessibilityTrigger } from './AccessibilityPanel';
 import { AuraLogo } from './AuraLogo';
 
 const NAV_GROUPS = [
@@ -29,7 +32,8 @@ const NAV_GROUPS = [
     title: 'Principal',
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { to: '/pills', label: 'LUME — Pílulas', icon: BookOpen },
+      { to: '/trilhas', label: 'Trilhas de Aprendizado', icon: GraduationCap },
+      { to: '/pills', label: 'Pílulas do Conhecimento', icon: BookOpen },
       { to: '/hierarchy', label: 'Hierarquia', icon: Compass },
       { to: '/badges', label: 'Medalhas', icon: Award },
       { to: '/ranking', label: 'Ranking', icon: Trophy },
@@ -62,6 +66,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const canManageCuration = user?.role === 'admin' || user?.role === 'analyst';
+
+  const navGroups = canManageCuration
+    ? [
+        ...NAV_GROUPS,
+        {
+          title: 'Curadoria e Editorial',
+          items: [
+            { to: '/admin/curadoria', label: 'Curadoria Editorial', icon: SlidersHorizontal },
+          ],
+        },
+      ]
+    : NAV_GROUPS;
 
   const handleLogout = async () => {
     await logout();
@@ -76,16 +93,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="mobile-topbar">
         <AuraLogo variant="full" size={30} alt="AURA" />
-        <button
-          type="button"
-          className="btn btn-secondary"
-          aria-expanded={menuOpen}
-          aria-controls="aura-sidebar"
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          {menuOpen ? <X size={18} /> : <Menu size={18} />}
-          <span>Menu</span>
-        </button>
+        <div className="row" style={{ gap: '0.5rem' }}>
+          <AccessibilityTrigger variant="compact" />
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-expanded={menuOpen}
+            aria-controls="aura-sidebar"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            <span>Menu</span>
+          </button>
+        </div>
       </header>
 
       <aside
@@ -101,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="sidebar-nav">
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.title}>
               <div className="sidebar-group-title">{group.title}</div>
               <div className="stack" style={{ gap: '0.2rem' }}>
@@ -125,7 +145,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="sidebar-footer">
-          <div style={{ fontSize: '0.85rem', color: '#d7d2ff' }}>
+          <AccessibilityTrigger variant="sidebar" />
+          <div className="sidebar-user-meta">
             Conectada como <strong>@{user?.avatarName}</strong>
           </div>
           <button

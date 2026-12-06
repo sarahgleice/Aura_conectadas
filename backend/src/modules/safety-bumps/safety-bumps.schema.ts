@@ -50,6 +50,16 @@ export const safetyCheckItemSchema = z.object({
       category: z.string(),
     })
   ),
+  recommendedTracks: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        slug: z.string(),
+        title: z.string(),
+        categoryName: z.string(),
+      })
+    )
+    .optional(),
   matchedThreatPatterns: z.array(
     z.object({
       indicatorId: z.string().uuid(),

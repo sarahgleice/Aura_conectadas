@@ -8,6 +8,7 @@ import type { UserPreferencesData } from '../preferences/preferences.types.js';
 export type DashboardModuleStatus = 'planned' | 'in_development' | 'available' | 'unavailable';
 
 export type DashboardModuleKey =
+  | 'learning_tracks'
   | 'knowledge_pills'
   | 'aura_agent'
   | 'behavioral_intelligence'

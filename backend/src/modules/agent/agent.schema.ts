@@ -113,6 +113,13 @@ export const structuredGuidanceSchema = z.object({
   simplifiedLanguageApplied: z.boolean(),
 });
 
+export const recommendedLearningTrackSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  title: z.string(),
+  categoryName: z.string(),
+});
+
 export const agentExecutionMetadataSchema = z.object({
   providerName: z.string(),
   providerMode: z.enum(['live', 'simulated']),
@@ -123,6 +130,7 @@ export const agentExecutionMetadataSchema = z.object({
   promptInjectionDetected: z.boolean(),
   recommendedLessons: z.array(recommendedLumeLessonSchema),
   recommendedPills: z.array(recommendedKnowledgePillSchema).optional(),
+  recommendedTracks: z.array(recommendedLearningTrackSchema).optional(),
   identifiedSignals: z.array(identifiedSituationSignalSchema).optional(),
   matchedThreatPatterns: z.array(matchedThreatPatternSchema).optional(),
   attachmentMeta: attachmentMetaSchema.nullable().optional(),

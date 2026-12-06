@@ -79,7 +79,14 @@ export function SocialIntelligencePage() {
                       {cat.readsCount} leituras • {cat.quizPassRatePercent}% acerto
                     </span>
                   </div>
-                  <div className="progress-track" role="progressbar" aria-valuenow={widthPercent} aria-valuemin={0} aria-valuemax={100}>
+                  <div
+                    className="progress-track"
+                    role="progressbar"
+                    aria-label={cat.label}
+                    aria-valuenow={widthPercent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
                     <div className="progress-fill" style={{ width: `${widthPercent}%` }} />
                   </div>
                 </div>
@@ -99,7 +106,14 @@ export function SocialIntelligencePage() {
                   <strong>{pat.label}</strong>
                   <span>{pat.percentage}%</span>
                 </div>
-                <div className="progress-track">
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label={pat.label}
+                  aria-valuenow={pat.percentage}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
                   <div className="progress-fill" style={{ width: `${pat.percentage}%` }} />
                 </div>
               </div>

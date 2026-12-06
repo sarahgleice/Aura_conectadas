@@ -15,6 +15,7 @@ export const dashboardModuleStatusSchema = z.enum([
 ]);
 
 export const dashboardModuleKeySchema = z.enum([
+  'learning_tracks',
   'knowledge_pills',
   'aura_agent',
   'behavioral_intelligence',
