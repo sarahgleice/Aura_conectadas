@@ -1,0 +1,39 @@
+:root {
+  /* Paleta oficial AURA */
+  --aura-indigo: #6555d9;
+  --aura-indigo-dark: #4f3fc2;
+  --aura-violet: #a18bff;
+  --aura-violet-soft: #ece8ff;
+  --aura-offwhite: #f7f6fc;
+  --aura-surface: #ffffff;
+  --aura-surface-alt: #f0eefb;
+  --aura-deep-blue: #12112a;
+  --aura-deep-blue-mid: #1d1b4b;
+  --aura-text: #181633;
+  --aura-text-muted: #504d73;
+  --aura-border: #dcd8f2;
+
+  /* Estados semânticos */
+  --aura-success: #157a54;
+  --aura-success-bg: #e7f6ef;
+  --aura-warning: #9a5b00;
+  --aura-warning-bg: #fff5e2;
+  --aura-danger: #b4233b;
+  --aura-danger-bg: #fdecef;
+  --aura-info: #2c4ec7;
+  --aura-info-bg: #eaf0ff;
+
+  /* Escalas dinâmicas controladas pela AURA Inclusive */
+  --aura-font-scale: 1;
+  --aura-line-height: 1.55;
+  --aura-letter-spacing: 0em;
+  --aura-transition-duration: 180ms;
+
+  --aura-radius-sm: 8px;
+  --aura-radius-md: 14px;
+  --aura-radius-lg: 20px;
+  --aura-shadow-sm: 0 2px 10px rgba(18, 17, 42, 0.05);
+  --aura-shadow-md: 0 10px 30px rgba(18, 17, 42, 0.09);
+
+  --aura-font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}

@@ -1,0 +1,983 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FontSizePreference {
+  small
+  medium
+  large
+  extra_large
+
+  @@map("font_size_preference")
+}
+
+enum ContrastModePreference {
+  normal
+  high
+
+  @@map("contrast_mode_preference")
+}
+
+enum LineSpacingPreference {
+  normal
+  relaxed
+  expanded
+
+  @@map("line_spacing_preference")
+}
+
+enum LetterSpacingPreference {
+  normal
+  increased
+
+  @@map("letter_spacing_preference")
+}
+
+enum ContentPublishStatus {
+  draft
+  published
+  archived
+
+  @@map("content_publish_status")
+}
+
+enum DifficultyLevel {
+  beginner
+  intermediate
+  advanced
+
+  @@map("difficulty_level")
+}
+
+enum LessonActivityType {
+  educational_text
+  contextual_scenario
+  multiple_choice
+  decision_scenario
+  interactive_challenge
+
+  @@map("lesson_activity_type")
+}
+
+enum LessonProgressStatus {
+  in_progress
+  completed
+
+  @@map("lesson_progress_status")
+}
+
+enum ChallengeCategory {
+  between_lines
+  decision_under_pressure
+  security_mission
+  critical_thinking
+
+  @@map("challenge_category")
+}
+
+enum ChallengeEvaluationOutcome {
+  safe_decision
+  partial_attention
+  needs_care
+
+  @@map("challenge_evaluation_outcome")
+}
+
+enum PointSourceType {
+  lesson_completed
+  challenge_completed
+  badge_earned
+  track_completed
+  pill_read
+  pill_quiz_passed
+  knowledge_badge_earned
+
+  @@map("point_source_type")
+}
+
+enum CertificateStatus {
+  issued
+  revoked
+
+  @@map("certificate_status")
+}
+
+enum AgentConversationStatus {
+  active
+  closed
+
+  @@map("agent_conversation_status")
+}
+
+enum AgentMessageRole {
+  user
+  assistant
+
+  @@map("agent_message_role")
+}
+
+enum AgentUrgencyLevel {
+  routine
+  attention
+  urgent
+
+  @@map("agent_urgency_level")
+}
+
+enum KnowledgeCategory {
+  seguranca_digital
+  golpes_e_fraudes
+  manipulacao_e_coercao
+  violencia_psicologica_e_emocional
+  violencia_sexual_digital
+  privacidade_e_protecao_de_dados
+  direitos_digitais_e_lgpd
+  ia_e_pensamento_critico
+  autonomia_tecnologica
+  trabalho_renda_e_tecnologia
+
+  @@map("knowledge_category")
+}
+
+enum HierarchyLevelCode {
+  exploradora
+  investigadora
+  estrategista
+  autonoma
+
+  @@map("hierarchy_level_code")
+}
+
+enum KnowledgeBadgeCategory {
+  descoberta
+  consistencia
+  seguranca_digital
+  pensamento_critico
+  comunidade
+  autonomia_tecnologica
+
+  @@map("knowledge_badge_category")
+}
+
+enum UserRole {
+  participant
+  analyst
+  admin
+
+  @@map("user_role")
+}
+
+enum BehavioralPatternCode {
+  pressao_psicologica
+  manipulacao
+  coercao
+  isolamento
+  controle
+  chantagem
+  exploracao
+  inducao_decisao
+  fraude_engenharia_social
+
+  @@map("behavioral_pattern_code")
+}
+
+enum BehavioralEventSource {
+  agent_interaction
+  safety_check
+  voluntary_report
+  learning_reflection
+
+  @@map("behavioral_event_source")
+}
+
+enum ThreatVerificationStatus {
+  reported
+  under_review
+  corroborated
+  verified_authority
+  discarded
+
+  @@map("threat_verification_status")
+}
+
+enum ThreatCategory {
+  phishing_link
+  fake_support
+  financial_scam
+  credential_theft
+  extortion_sextortion
+  impersonation
+  malicious_app
+  social_engineering
+
+  @@map("threat_category")
+}
+
+enum AttentionLevel {
+  low
+  moderate
+  high
+  urgent
+
+  @@map("attention_level")
+}
+
+enum ReminderPeriod {
+  morning
+  afternoon
+  evening
+
+  @@map("reminder_period")
+}
+
+enum ReminderFrequency {
+  daily
+  weekdays
+  three_times_week
+  weekly
+
+  @@map("reminder_frequency")
+}
+
+enum ForumCategory {
+  duvidas_seguranca
+  troca_experiencias
+  apoio_emocional
+  privacidade
+  direitos_digitais
+  acessibilidade
+
+  @@map("forum_category")
+}
+
+enum ModerationStatus {
+  visible
+  flagged
+  hidden_auto
+  hidden_moderator
+  restored
+
+  @@map("moderation_status")
+}
+
+model User {
+  id                     String                  @id @default(uuid()) @db.Uuid
+  avatarName             String                  @unique @map("avatar_name") @db.VarChar(30)
+  passwordHash           String                  @map("password_hash")
+  recoveryKeyHash        String                  @map("recovery_key_hash")
+  role                   UserRole                @default(participant)
+  createdAt              DateTime                @default(now()) @map("created_at")
+  updatedAt              DateTime                @updatedAt @map("updated_at")
+  sessions               Session[]
+  preferences            UserPreferences?
+  lessonProgress         UserLessonProgress[]
+  challengeAttempts      UserChallengeAttempt[]
+  pointLedger            UserPointLedger[]
+  badges                 UserBadge[]
+  certificates           LumeCertificate[]
+  agentConversations     AgentConversation[]
+  pillReads              UserPillRead[]
+  pillQuizAttempts       UserPillQuizAttempt[]
+  knowledgeBadges        UserKnowledgeBadge[]
+  hierarchyHistory       UserHierarchyHistory[]
+  behavioralConsent      BehavioralConsent?
+  behavioralEvents       BehavioralEvent[]
+  behavioralAssessments  BehavioralAssessment[]
+  safetyChecks           SafetyCheck[]
+  reminderPreference     UserReminderPreference?
+  reminderLogs           UserReminderLog[]
+  forumPosts             ForumPost[]
+  forumComments          ForumComment[]
+  forumReports           ForumReport[]
+  forumModerationEvents  ForumModerationEvent[]
+  threatIndicators       ThreatIndicator[]       @relation("ThreatIndicatorSubmitter")
+  threatOccurrences      ThreatOccurrence[]      @relation("ThreatOccurrenceReporter")
+  threatRadarUpdates     ThreatRadarItem[]       @relation("ThreatRadarUpdater")
+  threatAuditLogs        ThreatAuditLog[]
+
+  @@map("users")
+}
+
+model UserPreferences {
+  id                    String                  @id @default(uuid()) @db.Uuid
+  userId                String                  @unique @map("user_id") @db.Uuid
+  fontSize              FontSizePreference      @default(medium) @map("font_size")
+  contrastMode          ContrastModePreference  @default(normal) @map("contrast_mode")
+  reducedMotion         Boolean                 @default(false) @map("reduced_motion")
+  lineSpacing           LineSpacingPreference   @default(normal) @map("line_spacing")
+  letterSpacing         LetterSpacingPreference @default(normal) @map("letter_spacing")
+  simplifiedLanguage    Boolean                 @default(false) @map("simplified_language")
+  captionsEnabled       Boolean                 @default(false) @map("captions_enabled")
+  screenReaderOptimized Boolean                 @default(false) @map("screen_reader_optimized")
+  keyboardNavigation    Boolean                 @default(false) @map("keyboard_navigation")
+  hideFromRanking       Boolean                 @default(false) @map("hide_from_ranking")
+  createdAt             DateTime                @default(now()) @map("created_at")
+  updatedAt             DateTime                @updatedAt @map("updated_at")
+  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash") @db.VarChar(64)
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  lastUsedAt DateTime @default(now()) @map("last_used_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model LumeTrack {
+  id                  String               @id @default(uuid()) @db.Uuid
+  slug                String               @unique @db.VarChar(80)
+  title               String               @db.VarChar(120)
+  description         String
+  objective           String
+  estimatedHours      Int                  @map("estimated_hours")
+  orderIndex          Int                  @map("order_index")
+  status              ContentPublishStatus @default(published)
+  isInstitutionalDemo Boolean              @default(true) @map("is_institutional_demo")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  modules             LumeModule[]
+  certificates        LumeCertificate[]
+
+  @@index([status, orderIndex])
+  @@map("lume_tracks")
+}
+
+model LumeModule {
+  id          String               @id @default(uuid()) @db.Uuid
+  trackId     String               @map("track_id") @db.Uuid
+  slug        String               @unique @db.VarChar(100)
+  title       String               @db.VarChar(140)
+  description String
+  orderIndex  Int                  @map("order_index")
+  status      ContentPublishStatus @default(published)
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+  track       LumeTrack            @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  lessons     LumeLesson[]
+
+  @@index([trackId, orderIndex])
+  @@map("lume_modules")
+}
+
+model LumeLesson {
+  id                 String               @id @default(uuid()) @db.Uuid
+  moduleId           String               @map("module_id") @db.Uuid
+  slug               String               @unique @db.VarChar(120)
+  title              String               @db.VarChar(160)
+  description        String
+  learningObjective  String               @map("learning_objective")
+  content            Json
+  orderIndex         Int                  @map("order_index")
+  estimatedMinutes   Int                  @map("estimated_minutes")
+  difficulty         DifficultyLevel
+  activityType       LessonActivityType   @map("activity_type")
+  pointsPossible     Int                  @map("points_possible")
+  completionCriteria String               @map("completion_criteria")
+  status             ContentPublishStatus @default(published)
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  module             LumeModule           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  challenges         LumeChallenge[]
+  userProgress       UserLessonProgress[]
+
+  @@index([moduleId, orderIndex])
+  @@map("lume_lessons")
+}
+
+model LumeChallenge {
+  id                      String                 @id @default(uuid()) @db.Uuid
+  lessonId                String                 @map("lesson_id") @db.Uuid
+  slug                    String                 @unique @db.VarChar(120)
+  title                   String                 @db.VarChar(160)
+  category                ChallengeCategory
+  isEducationalSimulation Boolean                @default(true) @map("is_educational_simulation")
+  simulationNotice        String                 @map("simulation_notice")
+  context                 String
+  prompt                  String
+  pointsPossible          Int                    @map("points_possible")
+  status                  ContentPublishStatus   @default(published)
+  createdAt               DateTime               @default(now()) @map("created_at")
+  updatedAt               DateTime               @updatedAt @map("updated_at")
+  lesson                  LumeLesson             @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  options                 LumeChallengeOption[]
+  attempts                UserChallengeAttempt[]
+
+  @@index([lessonId])
+  @@map("lume_challenges")
+}
+
+model LumeChallengeOption {
+  id            String                     @id @default(uuid()) @db.Uuid
+  challengeId   String                     @map("challenge_id") @db.Uuid
+  optionKey     String                     @map("option_key") @db.VarChar(20)
+  label         String
+  orderIndex    Int                        @map("order_index")
+  isRecommended Boolean                    @default(false) @map("is_recommended")
+  outcome       ChallengeEvaluationOutcome
+  pointsAwarded Int                        @map("points_awarded")
+  feedback      Json
+  challenge     LumeChallenge              @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  attempts      UserChallengeAttempt[]
+
+  @@unique([challengeId, optionKey])
+  @@index([challengeId, orderIndex])
+  @@map("lume_challenge_options")
+}
+
+model UserLessonProgress {
+  id          String               @id @default(uuid()) @db.Uuid
+  userId      String               @map("user_id") @db.Uuid
+  lessonId    String               @map("lesson_id") @db.Uuid
+  status      LessonProgressStatus @default(in_progress)
+  startedAt   DateTime             @default(now()) @map("started_at")
+  completedAt DateTime?            @map("completed_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      LumeLesson           @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId, status])
+  @@map("user_lesson_progress")
+}
+
+model UserChallengeAttempt {
+  id               String                     @id @default(uuid()) @db.Uuid
+  userId           String                     @map("user_id") @db.Uuid
+  challengeId      String                     @map("challenge_id") @db.Uuid
+  selectedOptionId String                     @map("selected_option_id") @db.Uuid
+  outcome          ChallengeEvaluationOutcome
+  pointsAwarded    Int                        @map("points_awarded")
+  feedback         Json
+  createdAt        DateTime                   @default(now()) @map("created_at")
+  user             User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge        LumeChallenge              @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  selectedOption   LumeChallengeOption        @relation(fields: [selectedOptionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, challengeId, createdAt])
+  @@map("user_challenge_attempts")
+}
+
+model UserPointLedger {
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @map("user_id") @db.Uuid
+  sourceType  PointSourceType @map("source_type")
+  sourceId    String          @map("source_id") @db.Uuid
+  points      Int
+  description String          @db.VarChar(200)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceType, sourceId])
+  @@index([userId, createdAt])
+  @@map("user_point_ledger")
+}
+
+model LumeBadge {
+  id                  String      @id @default(uuid()) @db.Uuid
+  code                String      @unique @db.VarChar(60)
+  name                String      @db.VarChar(100)
+  description         String
+  criteriaDescription String      @map("criteria_description")
+  pointsBonus         Int         @default(0) @map("points_bonus")
+  createdAt           DateTime    @default(now()) @map("created_at")
+  userBadges          UserBadge[]
+
+  @@map("lume_badges")
+}
+
+model UserBadge {
+  id       String    @id @default(uuid()) @db.Uuid
+  userId   String    @map("user_id") @db.Uuid
+  badgeId  String    @map("badge_id") @db.Uuid
+  earnedAt DateTime  @default(now()) @map("earned_at")
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge    LumeBadge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@index([userId, earnedAt])
+  @@map("user_badges")
+}
+
+model LumeCertificate {
+  id                 String            @id @default(uuid()) @db.Uuid
+  userId             String            @map("user_id") @db.Uuid
+  trackId            String            @map("track_id") @db.Uuid
+  avatarNameSnapshot String            @map("avatar_name_snapshot") @db.VarChar(30)
+  trackTitleSnapshot String            @map("track_title_snapshot") @db.VarChar(120)
+  estimatedHours     Int               @map("estimated_hours")
+  validationCode     String            @unique @map("validation_code") @db.VarChar(64)
+  status             CertificateStatus @default(issued)
+  completedAt        DateTime          @map("completed_at")
+  issuedAt           DateTime          @default(now()) @map("issued_at")
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track              LumeTrack         @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, trackId])
+  @@index([userId])
+  @@map("lume_certificates")
+}
+
+model AgentConversation {
+  id        String                  @id @default(uuid()) @db.Uuid
+  userId    String                  @map("user_id") @db.Uuid
+  title     String                  @db.VarChar(120)
+  status    AgentConversationStatus @default(active)
+  closedAt  DateTime?               @map("closed_at")
+  createdAt DateTime                @default(now()) @map("created_at")
+  updatedAt DateTime                @updatedAt @map("updated_at")
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  AgentMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("agent_conversations")
+}
+
+model AgentMessage {
+  id             String            @id @default(uuid()) @db.Uuid
+  conversationId String            @map("conversation_id") @db.Uuid
+  role           AgentMessageRole
+  content        String
+  urgencyLevel   AgentUrgencyLevel @default(routine) @map("urgency_level")
+  metadata       Json?
+  createdAt      DateTime          @default(now()) @map("created_at")
+  conversation   AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("agent_messages")
+}
+
+model KnowledgePill {
+  id                   String                @id @default(uuid()) @db.Uuid
+  slug                 String                @unique @db.VarChar(120)
+  title                String                @db.VarChar(160)
+  description          String
+  category             KnowledgeCategory
+  content              Json
+  imageUrl             String?               @map("image_url")
+  estimatedReadMinutes Int                   @map("estimated_read_minutes")
+  attentionSignals     Json                  @map("attention_signals")
+  everydayExamples     Json                  @map("everyday_examples")
+  practicalGuidance    Json                  @map("practical_guidance")
+  references           Json
+  isDemoContent        Boolean               @default(true) @map("is_demo_content")
+  status               ContentPublishStatus  @default(published)
+  orderIndex           Int                   @map("order_index")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  questions            PillQuizQuestion[]
+  reads                UserPillRead[]
+  quizAttempts         UserPillQuizAttempt[]
+
+  @@index([status, category, orderIndex])
+  @@map("knowledge_pills")
+}
+
+model PillQuizQuestion {
+  id          String        @id @default(uuid()) @db.Uuid
+  pillId      String        @map("pill_id") @db.Uuid
+  questionKey String        @map("question_key") @db.VarChar(20)
+  orderIndex  Int           @map("order_index")
+  prompt      String
+  options     Json
+  pill        KnowledgePill @relation(fields: [pillId], references: [id], onDelete: Cascade)
+
+  @@unique([pillId, questionKey])
+  @@index([pillId, orderIndex])
+  @@map("pill_quiz_questions")
+}
+
+model UserPillRead {
+  id     String        @id @default(uuid()) @db.Uuid
+  userId String        @map("user_id") @db.Uuid
+  pillId String        @map("pill_id") @db.Uuid
+  readAt DateTime      @default(now()) @map("read_at")
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pill   KnowledgePill @relation(fields: [pillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pillId])
+  @@index([userId, readAt])
+  @@map("user_pill_reads")
+}
+
+model UserPillQuizAttempt {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  pillId         String        @map("pill_id") @db.Uuid
+  answers        Json
+  correctCount   Int           @map("correct_count")
+  totalQuestions Int           @map("total_questions")
+  scorePercent   Int           @map("score_percent")
+  passed         Boolean
+  pointsAwarded  Int           @map("points_awarded")
+  feedback       Json
+  createdAt      DateTime      @default(now()) @map("created_at")
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pill           KnowledgePill @relation(fields: [pillId], references: [id], onDelete: Cascade)
+
+  @@index([userId, pillId, createdAt])
+  @@map("user_pill_quiz_attempts")
+}
+
+model KnowledgeBadge {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  code                String                 @unique @db.VarChar(80)
+  name                String                 @db.VarChar(100)
+  category            KnowledgeBadgeCategory
+  description         String
+  criteriaDescription String                 @map("criteria_description")
+  criteriaType        String                 @map("criteria_type") @db.VarChar(50)
+  criteriaTarget      Int                    @map("criteria_target")
+  criteriaCategory    KnowledgeCategory?     @map("criteria_category")
+  pointsBonus         Int                    @default(10) @map("points_bonus")
+  orderIndex          Int                    @map("order_index")
+  createdAt           DateTime               @default(now()) @map("created_at")
+  userBadges          UserKnowledgeBadge[]
+
+  @@index([category, orderIndex])
+  @@map("knowledge_badges")
+}
+
+model UserKnowledgeBadge {
+  id       String         @id @default(uuid()) @db.Uuid
+  userId   String         @map("user_id") @db.Uuid
+  badgeId  String         @map("badge_id") @db.Uuid
+  earnedAt DateTime       @default(now()) @map("earned_at")
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge    KnowledgeBadge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@index([userId, earnedAt])
+  @@map("user_knowledge_badges")
+}
+
+model UserHierarchyHistory {
+  id         String             @id @default(uuid()) @db.Uuid
+  userId     String             @map("user_id") @db.Uuid
+  level      HierarchyLevelCode
+  achievedAt DateTime           @default(now()) @map("achieved_at")
+  reason     String             @db.VarChar(200)
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, level])
+  @@index([userId, achievedAt])
+  @@map("user_hierarchy_history")
+}
+
+model BehavioralConsent {
+  id                     String    @id @default(uuid()) @db.Uuid
+  userId                 String    @unique @map("user_id") @db.Uuid
+  consented              Boolean   @default(false)
+  consentedAt            DateTime? @map("consented_at")
+  revokedAt              DateTime? @map("revoked_at")
+  trackAgentInteractions Boolean   @default(true) @map("track_agent_interactions")
+  trackSafetyChecks      Boolean   @default(true) @map("track_safety_checks")
+  trackLearningProgress  Boolean   @default(true) @map("track_learning_progress")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("behavioral_consents")
+}
+
+model BehavioralEvent {
+  id             String                @id @default(uuid()) @db.Uuid
+  userId         String                @map("user_id") @db.Uuid
+  sourceType     BehavioralEventSource @map("source_type")
+  sourceRefId    String?               @map("source_ref_id") @db.VarChar(80)
+  patternCode    BehavioralPatternCode @map("pattern_code")
+  severity       AttentionLevel        @default(moderate)
+  contextSummary String                @map("context_summary") @db.VarChar(400)
+  evidenceNotes  Json?                 @map("evidence_notes")
+  isDemo         Boolean               @default(false) @map("is_demo")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([patternCode, createdAt])
+  @@map("behavioral_events")
+}
+
+model BehavioralAssessment {
+  id                   String   @id @default(uuid()) @db.Uuid
+  userId               String   @map("user_id") @db.Uuid
+  summary              String
+  identifiedPatterns   Json     @map("identified_patterns")
+  recommendations      Json
+  competencyScores     Json     @map("competency_scores")
+  recommendedPillSlugs Json     @map("recommended_pill_slugs")
+  limitationsNotice    String   @map("limitations_notice")
+  createdAt            DateTime @default(now()) @map("created_at")
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("behavioral_assessments")
+}
+
+model ThreatCampaign {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  code               String                   @unique @db.VarChar(80)
+  title              String                   @db.VarChar(160)
+  category           ThreatCategory
+  description        String
+  verificationStatus ThreatVerificationStatus @default(reported) @map("verification_status")
+  attentionLevel     AttentionLevel           @default(moderate) @map("attention_level")
+  isDemo             Boolean                  @default(true) @map("is_demo")
+  createdAt          DateTime                 @default(now()) @map("created_at")
+  updatedAt          DateTime                 @updatedAt @map("updated_at")
+  indicators         ThreatIndicator[]
+
+  @@index([verificationStatus, category])
+  @@map("threat_campaigns")
+}
+
+model ThreatIndicator {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  campaignId         String?                  @map("campaign_id") @db.Uuid
+  submittedById      String?                  @map("submitted_by_id") @db.Uuid
+  indicatorType      String                   @map("indicator_type") @db.VarChar(50)
+  normalizedValue    String                   @map("normalized_value") @db.VarChar(255)
+  category           ThreatCategory
+  verificationStatus ThreatVerificationStatus @default(reported) @map("verification_status")
+  attentionLevel     AttentionLevel           @default(moderate) @map("attention_level")
+  sourceName         String                   @map("source_name") @db.VarChar(120)
+  summary            String
+  isDemo             Boolean                  @default(false) @map("is_demo")
+  retentionExpiresAt DateTime?                @map("retention_expires_at")
+  createdAt          DateTime                 @default(now()) @map("created_at")
+  updatedAt          DateTime                 @updatedAt @map("updated_at")
+  campaign           ThreatCampaign?          @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  submittedBy        User?                    @relation("ThreatIndicatorSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  occurrences        ThreatOccurrence[]
+  relationsFrom      ThreatIndicatorRelation[] @relation("ThreatRelationFrom")
+  relationsTo        ThreatIndicatorRelation[] @relation("ThreatRelationTo")
+
+  @@index([category, verificationStatus])
+  @@index([normalizedValue])
+  @@map("threat_indicators")
+}
+
+model ThreatOccurrence {
+  id          String         @id @default(uuid()) @db.Uuid
+  indicatorId String         @map("indicator_id") @db.Uuid
+  reporterId  String?        @map("reporter_id") @db.Uuid
+  category    ThreatCategory
+  channel     String         @db.VarChar(80)
+  contextNote String         @map("context_note") @db.VarChar(600)
+  isDemo      Boolean        @default(false) @map("is_demo")
+  occurredAt  DateTime       @default(now()) @map("occurred_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  indicator   ThreatIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  reporter    User?          @relation("ThreatOccurrenceReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([indicatorId, createdAt])
+  @@map("threat_occurrences")
+}
+
+model ThreatIndicatorRelation {
+  id              String          @id @default(uuid()) @db.Uuid
+  fromIndicatorId String          @map("from_indicator_id") @db.Uuid
+  toIndicatorId   String          @map("to_indicator_id") @db.Uuid
+  relationType    String          @map("relation_type") @db.VarChar(60)
+  rationale       String          @db.VarChar(300)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  fromIndicator   ThreatIndicator @relation("ThreatRelationFrom", fields: [fromIndicatorId], references: [id], onDelete: Cascade)
+  toIndicator     ThreatIndicator @relation("ThreatRelationTo", fields: [toIndicatorId], references: [id], onDelete: Cascade)
+
+  @@unique([fromIndicatorId, toIndicatorId, relationType])
+  @@map("threat_indicator_relations")
+}
+
+model ThreatAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  actorRole  UserRole @map("actor_role")
+  action     String   @db.VarChar(80)
+  targetType String   @map("target_type") @db.VarChar(60)
+  targetId   String?  @map("target_id") @db.VarChar(80)
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@map("threat_audit_logs")
+}
+
+model ThreatRadarItem {
+  id               String         @id @default(uuid()) @db.Uuid
+  slug             String         @unique @db.VarChar(120)
+  title            String         @db.VarChar(160)
+  category         ThreatCategory
+  attentionLevel   AttentionLevel @map("attention_level")
+  summary          String
+  howItWorks       String         @map("how_it_works")
+  attentionSignals Json           @map("attention_signals")
+  howToProtect     Json           @map("how_to_protect")
+  source           String         @db.VarChar(160)
+  isDemoContent    Boolean        @default(true) @map("is_demo_content")
+  published        Boolean        @default(true)
+  updatedById      String?        @map("updated_by_id") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  updatedBy        User?          @relation("ThreatRadarUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([published, category, attentionLevel])
+  @@map("threat_radar_items")
+}
+
+model SafetyCheck {
+  id                   String         @id @default(uuid()) @db.Uuid
+  userId               String         @map("user_id") @db.Uuid
+  inputType            String         @map("input_type") @db.VarChar(30)
+  scenarioCode         String?        @map("scenario_code") @db.VarChar(80)
+  situationPreview     String         @map("situation_preview") @db.VarChar(300)
+  attentionLevel       AttentionLevel @map("attention_level")
+  signals              Json
+  practicalActions     Json           @map("practical_actions")
+  recommendedPillSlugs Json           @map("recommended_pill_slugs")
+  attachmentMeta       Json?          @map("attachment_meta")
+  isDemoScenario       Boolean        @default(false) @map("is_demo_scenario")
+  createdAt            DateTime       @default(now()) @map("created_at")
+  user                 User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("safety_checks")
+}
+
+model UserReminderPreference {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @unique @map("user_id") @db.Uuid
+  morningEnabled   Boolean           @default(true) @map("morning_enabled")
+  morningTime      String            @default("09:00") @map("morning_time") @db.VarChar(5)
+  afternoonEnabled Boolean           @default(false) @map("afternoon_enabled")
+  afternoonTime    String            @default("14:30") @map("afternoon_time") @db.VarChar(5)
+  eveningEnabled   Boolean           @default(true) @map("evening_enabled")
+  eveningTime      String            @default("20:00") @map("evening_time") @db.VarChar(5)
+  frequency        ReminderFrequency @default(daily)
+  quietHoursStart  String            @default("22:00") @map("quiet_hours_start") @db.VarChar(5)
+  quietHoursEnd    String            @default("07:00") @map("quiet_hours_end") @db.VarChar(5)
+  paused           Boolean           @default(false)
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_reminder_preferences")
+}
+
+model ReminderContent {
+  id         String            @id @default(uuid()) @db.Uuid
+  code       String            @unique @db.VarChar(80)
+  period     ReminderPeriod
+  title      String            @db.VarChar(140)
+  message    String
+  actionTip  String            @map("action_tip")
+  orderIndex Int               @map("order_index")
+  active     Boolean           @default(true)
+  createdAt  DateTime          @default(now()) @map("created_at")
+  logs       UserReminderLog[]
+
+  @@index([period, active, orderIndex])
+  @@map("reminder_contents")
+}
+
+model UserReminderLog {
+  id            String          @id @default(uuid()) @db.Uuid
+  userId        String          @map("user_id") @db.Uuid
+  contentId     String          @map("content_id") @db.Uuid
+  period        ReminderPeriod
+  scheduledFor  DateTime        @default(now()) @map("scheduled_for")
+  viewedAt      DateTime?       @map("viewed_at")
+  deliveryChannel String        @default("internal_dashboard") @map("delivery_channel") @db.VarChar(40)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content       ReminderContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@index([userId, viewedAt, createdAt])
+  @@map("user_reminder_logs")
+}
+
+model ForumPost {
+  id               String           @id @default(uuid()) @db.Uuid
+  authorId         String           @map("author_id") @db.Uuid
+  category         ForumCategory
+  title            String           @db.VarChar(140)
+  content          String
+  moderationStatus ModerationStatus @default(visible) @map("moderation_status")
+  moderationReason String?          @map("moderation_reason") @db.VarChar(300)
+  isDemo           Boolean          @default(false) @map("is_demo")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  author           User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments         ForumComment[]
+  reports          ForumReport[]
+
+  @@index([moderationStatus, category, createdAt])
+  @@index([authorId, createdAt])
+  @@map("forum_posts")
+}
+
+model ForumComment {
+  id               String           @id @default(uuid()) @db.Uuid
+  postId           String           @map("post_id") @db.Uuid
+  authorId         String           @map("author_id") @db.Uuid
+  content          String
+  moderationStatus ModerationStatus @default(visible) @map("moderation_status")
+  moderationReason String?          @map("moderation_reason") @db.VarChar(300)
+  isDemo           Boolean          @default(false) @map("is_demo")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  post             ForumPost        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author           User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reports          ForumReport[]
+
+  @@index([postId, moderationStatus, createdAt])
+  @@map("forum_comments")
+}
+
+model ForumReport {
+  id         String        @id @default(uuid()) @db.Uuid
+  reporterId String        @map("reporter_id") @db.Uuid
+  postId     String?       @map("post_id") @db.Uuid
+  commentId  String?       @map("comment_id") @db.Uuid
+  reason     String        @db.VarChar(80)
+  details    String?       @db.VarChar(500)
+  status     String        @default("open") @db.VarChar(30)
+  createdAt  DateTime      @default(now()) @map("created_at")
+  reporter   User          @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  post       ForumPost?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment    ForumComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([reporterId, createdAt])
+  @@map("forum_reports")
+}
+
+model ForumModerationEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  targetType      String    @map("target_type") @db.VarChar(30)
+  targetId        String?   @map("target_id") @db.VarChar(80)
+  triggerCode     String    @map("trigger_code") @db.VarChar(80)
+  actionTaken     String    @map("action_taken") @db.VarChar(60)
+  reason          String    @db.VarChar(350)
+  contested       Boolean   @default(false)
+  contestMessage  String?   @map("contest_message") @db.VarChar(500)
+  contestedAt     DateTime? @map("contested_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("forum_moderation_events")
+}
