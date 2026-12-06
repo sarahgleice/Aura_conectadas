@@ -48,13 +48,13 @@ export function HierarchyPage() {
       <section className="card card-highlight stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <div className="row">
-            <Compass size={26} />
+            <Compass size={26} aria-hidden="true" />
             <div>
-              <div style={{ fontSize: '0.85rem', color: '#d7d2ff' }}>Nível atual</div>
+              <div className="hero-caption">Nível atual</div>
               <strong style={{ fontSize: '1.6rem' }}>{hierarchy.currentLevel.title}</strong>
             </div>
           </div>
-          <span className="pill-badge" style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>
+          <span className="pill-badge hero-badge">
             {hierarchy.metrics.totalPoints} pontos acumulados
           </span>
         </div>
@@ -70,7 +70,14 @@ export function HierarchyPage() {
             </span>
             <strong>{hierarchy.progressPercentToNext}%</strong>
           </div>
-          <div className="progress-track">
+          <div
+            className="progress-track"
+            role="progressbar"
+            aria-label="Progresso para o próximo nível"
+            aria-valuenow={hierarchy.progressPercentToNext}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <div
               className="progress-fill"
               style={{ width: `${hierarchy.progressPercentToNext}%` }}
@@ -93,7 +100,14 @@ export function HierarchyPage() {
                     {crit.current} / {crit.target}
                   </span>
                 </div>
-                <div className="progress-track">
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label={crit.label}
+                  aria-valuenow={Math.min(100, Math.round((crit.current / crit.target) * 100))}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
                   <div
                     className="progress-fill"
                     style={{

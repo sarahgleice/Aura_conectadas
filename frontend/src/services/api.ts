@@ -46,20 +46,30 @@ export async function apiRequest<T>(
     }
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    method,
-    headers,
-    credentials: 'include',
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      method,
+      headers,
+      credentials: 'include',
+    });
+  } catch {
+    throw new ApiError(
+      'Não foi possível conectar ao servidor da AURA. Verifique se o backend está em execução.',
+      0
+    );
+  }
 
   const isJson = response.headers.get('content-type')?.includes('application/json');
   const payload = isJson ? ((await response.json()) as Record<string, unknown>) : null;
 
   if (!response.ok) {
-    const message =
-      (payload?.message as string | undefined) ??
-      'Não foi possível concluir a solicitação. Tente novamente.';
+    const fallbackMessage =
+      !payload && response.status >= 500
+        ? 'O servidor da AURA está indisponível no momento. Verifique se o backend está em execução.'
+        : 'Não foi possível concluir a solicitação. Tente novamente.';
+    const message = (payload?.message as string | undefined) ?? fallbackMessage;
     const issues = payload?.issues as Array<{ path: string; message: string }> | undefined;
     throw new ApiError(message, response.status, issues);
   }

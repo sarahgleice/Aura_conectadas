@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import {
-  Accessibility,
   BookOpen,
   Bot,
   LifeBuoy,
@@ -8,32 +7,18 @@ import {
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
+import { AccessibilityTrigger } from '../components/AccessibilityPanel';
 import { AuraLogo } from '../components/AuraLogo';
-import { usePreferences } from '../contexts/PreferencesContext';
 
 export function WelcomePage() {
-  const { preferences, updatePreferences } = usePreferences();
-
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--aura-offwhite)' }}>
-      <header
-        style={{
-          background: 'linear-gradient(135deg, #12112a 0%, #1d1b4b 100%)',
-          color: '#fff',
-          padding: '1.25rem 1.5rem',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '1120px',
-            margin: '0 auto',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '1rem',
-            flexWrap: 'wrap',
-          }}
-        >
+    <div className="public-page">
+      <a className="skip-link" href="#main-content">
+        Pular para o conteúdo principal
+      </a>
+
+      <header className="public-header" style={{ padding: '1.25rem 1.5rem' }}>
+        <div className="public-header-inner">
           <div className="aura-brand-lockup">
             <AuraLogo variant="full" size={40} alt="AURA" />
             <span className="aura-brand-subtitle">
@@ -42,31 +27,7 @@ export function WelcomePage() {
           </div>
 
           <div className="row" style={{ flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() =>
-                void updatePreferences({
-                  contrastMode: preferences.contrastMode === 'high' ? 'normal' : 'high',
-                })
-              }
-            >
-              <Accessibility size={16} aria-hidden="true" />
-              <span>
-                {preferences.contrastMode === 'high' ? 'Contraste padrão' : 'Alto contraste'}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() =>
-                void updatePreferences({
-                  fontSize: preferences.fontSize === 'large' ? 'medium' : 'large',
-                })
-              }
-            >
-              <span>{preferences.fontSize === 'large' ? 'Fonte média' : 'Aumentar fonte'}</span>
-            </button>
+            <AccessibilityTrigger variant="header" />
             <Link to="/login" className="btn btn-secondary">
               <LogIn size={16} aria-hidden="true" />
               <span>Entrar</span>
@@ -79,25 +40,15 @@ export function WelcomePage() {
         </div>
       </header>
 
-      <main
-        style={{
-          maxWidth: '1120px',
-          margin: '0 auto',
-          padding: '2rem 1.25rem',
-        }}
-        className="stack"
-      >
+      <main id="main-content" tabIndex={-1} className="public-main stack">
         <section className="card card-highlight stack" style={{ gap: '0.9rem' }}>
-          <span
-            className="pill-badge"
-            style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', alignSelf: 'flex-start' }}
-          >
+          <span className="pill-badge hero-badge" style={{ alignSelf: 'flex-start' }}>
             Uma nova perspectiva • Proteção que ensina. Conhecimento que liberta.
           </span>
           <h1 className="page-title" style={{ margin: 0 }}>
             Você não precisa saber que está em risco para encontrar apoio na AURA.
           </h1>
-          <p style={{ margin: 0, color: '#ded9ff', maxWidth: '68ch' }}>
+          <p className="hero-lead" style={{ margin: 0, maxWidth: '68ch' }}>
             A AURA apoia mulheres na prevenção, identificação de sinais de violência ou fraude
             digital, preservação de evidências e desenvolvimento de autonomia tecnológica — com
             acessibilidade e sem exigir dados pessoais como CPF, telefone ou e-mail.

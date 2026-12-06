@@ -125,11 +125,7 @@ export function RankingPage() {
               {ranking.entries.map((entry) => (
                 <tr
                   key={`${entry.position}-${entry.avatarName}`}
-                  style={
-                    entry.isCurrentUser
-                      ? { background: 'var(--aura-violet-soft)', fontWeight: 600 }
-                      : undefined
-                  }
+                  className={entry.isCurrentUser ? 'is-highlighted' : undefined}
                 >
                   <td>{entry.position}º</td>
                   <td>

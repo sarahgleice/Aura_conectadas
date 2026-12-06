@@ -1,0 +1,334 @@
+/* ==========================================================================
+   AURA Post-Login Transition (~2.6s signature sequence)
+   Exclusively the graphic symbol over #0B1F44 with a subtle luminous star wink.
+   ========================================================================== */
+
+.login-page--exiting {
+  opacity: 0;
+  transform: scale(0.992);
+  transition:
+    opacity 360ms ease-out,
+    transform 360ms ease-out;
+  pointer-events: none;
+}
+
+.aura-app-stage--login-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.aura-app-stage--login-revealing {
+  opacity: 1;
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aura-login-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, #10295a 0%, #0b1f44 58%, #071530 100%);
+  opacity: 0;
+  animation: auraLoginBackdropIn 380ms ease-out forwards;
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.aura-login-transition--revealing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.aura-login-transition__atmosphere {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.16) 0%, rgba(11, 31, 68, 0) 48%),
+    radial-gradient(circle at 34% 38%, rgba(75, 32, 255, 0.1) 0%, transparent 46%),
+    radial-gradient(circle at 68% 64%, rgba(139, 92, 246, 0.1) 0%, transparent 48%);
+  transition: opacity 540ms ease-out;
+}
+
+.aura-login-transition--active .aura-login-transition__atmosphere {
+  opacity: 1;
+}
+
+.aura-login-transition__stage {
+  position: relative;
+  width: clamp(132px, 21vmin, 198px);
+  height: clamp(132px, 21vmin, 198px);
+  display: grid;
+  place-items: center;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aura-login-transition--revealing .aura-login-transition__stage {
+  transform: scale(1.035);
+}
+
+.aura-login-transition__halo {
+  position: absolute;
+  inset: -34%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.42) 0%,
+    rgba(75, 32, 255, 0.24) 40%,
+    rgba(11, 31, 68, 0) 74%
+  );
+  filter: blur(20px);
+}
+
+.aura-login-transition__symbol-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.86);
+  transform-origin: 50% 50%;
+}
+
+.aura-login-transition__symbol-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.aura-login-transition__star-wink {
+  opacity: 0;
+  transform-origin: 127px 125.5px;
+  pointer-events: none;
+}
+
+.aura-login-transition__star-glint {
+  position: absolute;
+  left: 50.4%;
+  top: 50%;
+  width: 48%;
+  height: 48%;
+  transform: translate(-50%, -50%) scale(0.45);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.aura-login-transition__star-glint-core {
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(221, 214, 254, 0.65) 36%,
+    rgba(139, 92, 246, 0.2) 64%,
+    transparent 100%
+  );
+  filter: blur(3.5px);
+}
+
+.aura-login-transition__star-glint-h,
+.aura-login-transition__star-glint-v {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+.aura-login-transition__star-glint-h {
+  width: 100%;
+  height: 1.75px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(221, 214, 254, 0.72) 34%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(221, 214, 254, 0.72) 66%,
+    transparent 100%
+  );
+}
+
+.aura-login-transition__star-glint-v {
+  width: 1.75px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(221, 214, 254, 0.72) 34%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(221, 214, 254, 0.72) 66%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   Active Sequence Choreography (~2.62s)
+   ========================================================================== */
+
+.aura-login-transition--active .aura-login-transition__symbol-wrap {
+  animation: auraLoginSymbolEmerge 600ms cubic-bezier(0.22, 1, 0.36, 1) 380ms forwards;
+}
+
+.aura-login-transition--active .aura-login-transition__halo {
+  animation: auraLoginHaloWave 1340ms cubic-bezier(0.25, 0.1, 0.25, 1) 780ms forwards;
+}
+
+.aura-login-transition--active .aura-login-transition__star-wink {
+  animation: auraLoginStarWink 460ms cubic-bezier(0.25, 0.1, 0.25, 1) 1320ms forwards;
+}
+
+.aura-login-transition--active .aura-login-transition__star-glint {
+  animation: auraLoginStarGlint 440ms cubic-bezier(0.22, 1, 0.36, 1) 1340ms forwards;
+}
+
+@keyframes auraLoginBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes auraLoginSymbolEmerge {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auraLoginHaloWave {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  42% {
+    opacity: 0.78;
+    transform: scale(1.04);
+  }
+  74% {
+    opacity: 0.62;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.36;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes auraLoginStarWink {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.11);
+    filter: brightness(1.95) drop-shadow(0 0 9px rgba(255, 255, 255, 0.95))
+      drop-shadow(0 0 20px rgba(139, 92, 246, 0.88));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes auraLoginStarGlint {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  38% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Support
+   ========================================================================== */
+
+.aura-login-transition--reduced {
+  animation: none;
+  opacity: 1;
+  transition: opacity 220ms ease-out;
+}
+
+.aura-login-transition--reduced.aura-login-transition--revealing {
+  opacity: 0;
+}
+
+.aura-login-transition--reduced .aura-login-transition__atmosphere {
+  opacity: 0.8;
+  transition: none;
+}
+
+.aura-login-transition--reduced .aura-login-transition__halo {
+  opacity: 0.38;
+  animation: none;
+}
+
+.aura-login-transition--reduced .aura-login-transition__symbol-wrap {
+  opacity: 1;
+  transform: scale(1);
+  animation: none;
+}
+
+.aura-login-transition--reduced .aura-login-transition__star-wink,
+.aura-login-transition--reduced .aura-login-transition__star-glint {
+  display: none;
+}
+
+.aura-login-transition--reduced.aura-login-transition--revealing .aura-login-transition__stage {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page--exiting {
+    transform: none;
+    transition: opacity 180ms ease-out;
+  }
+
+  .aura-login-transition {
+    animation: none;
+    opacity: 1;
+    transition: opacity 220ms ease-out;
+  }
+
+  .aura-login-transition--revealing {
+    opacity: 0;
+  }
+
+  .aura-login-transition__symbol-wrap {
+    opacity: 1;
+    transform: scale(1);
+    animation: none;
+  }
+
+  .aura-login-transition__halo {
+    opacity: 0.38;
+    animation: none;
+  }
+
+  .aura-login-transition__star-wink,
+  .aura-login-transition__star-glint {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
+import { AccessibilityTrigger } from '../components/AccessibilityPanel';
 import { AuraLogo } from '../components/AuraLogo';
 import { ApiError, apiRequest } from '../services/api';
 
@@ -39,6 +40,9 @@ export function RecoveryPage() {
 
   return (
     <div className="auth-wrapper">
+      <a className="skip-link" href="#main-content">
+        Pular para o formulário de recuperação
+      </a>
       <section className="auth-brand-panel">
         <div className="aura-brand-lockup">
           <AuraLogo variant="full" size={42} alt="AURA" />
@@ -51,18 +55,21 @@ export function RecoveryPage() {
           <h1 style={{ fontSize: '2rem', margin: 0 }}>
             Redefina sua senha usando seu avatar e chave pessoal.
           </h1>
-          <p style={{ color: '#ded9ff', margin: 0 }}>
+          <p className="hero-lead" style={{ margin: 0 }}>
             Por segurança, ao redefinir a senha todas as sessões ativas anteriores serão encerradas
             automaticamente.
           </p>
         </div>
 
-        <span style={{ fontSize: '0.85rem', color: '#cfc9ff' }}>
+        <span className="hero-caption">
           AURA — Proteção criptográfica sem coleta de e-mail ou CPF.
         </span>
       </section>
 
-      <section className="auth-form-panel">
+      <main id="main-content" tabIndex={-1} className="auth-form-panel">
+        <div className="auth-topbar">
+          <AccessibilityTrigger variant="compact" />
+        </div>
         <div className="auth-card stack">
           <div>
             <h2 style={{ margin: 0 }}>Recuperar acesso</h2>
@@ -137,7 +144,7 @@ export function RecoveryPage() {
             Voltar para o login
           </Link>
         </div>
-      </section>
+      </main>
     </div>
   );
 }

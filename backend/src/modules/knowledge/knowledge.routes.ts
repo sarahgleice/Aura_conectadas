@@ -16,6 +16,8 @@ import {
   rankingOverviewResponseSchema,
   rankingVisibilityBodySchema,
   rankingVisibilityResponseSchema,
+  recordAccessBodySchema,
+  saveReflectionBodySchema,
   submitQuizBodySchema,
 } from './knowledge.schema.js';
 import type { KnowledgeService } from './knowledge.service.js';
@@ -34,6 +36,26 @@ export async function registerKnowledgeRoutes(
 ): Promise<void> {
   const { knowledgeService, authMiddlewares } = options;
   const typedApp = app.withTypeProvider<ZodTypeProvider>();
+
+  typedApp.get(
+    '/knowledge/editorial/home',
+    {
+      preHandler: [authMiddlewares.requireAuth],
+      schema: {
+        tags: ['Knowledge'],
+        summary: 'Página inicial editorial das Pílulas do Conhecimento (destaque, recentes, categorias, favoritos e histórico)',
+        security: [{ cookieAuth: [] }],
+      },
+    },
+    async (request, reply) => {
+      if (!request.authUser) {
+        throw new UnauthorizedError('Usuária não autenticada.');
+      }
+
+      const home = await knowledgeService.getEditorialHome(request.authUser.id);
+      return reply.status(200).send(home);
+    }
+  );
 
   typedApp.get(
     '/knowledge/pills',
@@ -119,12 +141,82 @@ export async function registerKnowledgeRoutes(
   );
 
   typedApp.post(
+    '/knowledge/pills/:pillId/favorite',
+    {
+      preHandler: [authMiddlewares.requireAuth, authMiddlewares.requireCsrf],
+      schema: {
+        tags: ['Knowledge'],
+        summary: 'Adiciona ou remove uma pílula editorial dos favoritos',
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        params: pillIdParamsSchema,
+      },
+    },
+    async (request, reply) => {
+      if (!request.authUser) {
+        throw new UnauthorizedError('Usuária não autenticada.');
+      }
+      const res = await knowledgeService.toggleFavorite(request.authUser.id, request.params.pillId);
+      return reply.status(200).send(res);
+    }
+  );
+
+  typedApp.put(
+    '/knowledge/pills/:pillId/reflection',
+    {
+      preHandler: [authMiddlewares.requireAuth, authMiddlewares.requireCsrf],
+      schema: {
+        tags: ['Knowledge'],
+        summary: 'Salva reflexão privada e avaliação de utilidade sem expor nem classificar a usuária',
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        params: pillIdParamsSchema,
+        body: saveReflectionBodySchema,
+      },
+    },
+    async (request, reply) => {
+      if (!request.authUser) {
+        throw new UnauthorizedError('Usuária não autenticada.');
+      }
+      const res = await knowledgeService.savePrivateReflection(
+        request.authUser.id,
+        request.params.pillId,
+        request.body
+      );
+      return reply.status(200).send(res);
+    }
+  );
+
+  typedApp.post(
+    '/knowledge/pills/:pillId/access',
+    {
+      preHandler: [authMiddlewares.requireAuth, authMiddlewares.requireCsrf],
+      schema: {
+        tags: ['Knowledge'],
+        summary: 'Registra progresso de leitura e histórico de acesso editorial',
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        params: pillIdParamsSchema,
+        body: recordAccessBodySchema,
+      },
+    },
+    async (request, reply) => {
+      if (!request.authUser) {
+        throw new UnauthorizedError('Usuária não autenticada.');
+      }
+      const res = await knowledgeService.recordAccess(
+        request.authUser.id,
+        request.params.pillId,
+        request.body.readProgressPercent
+      );
+      return reply.status(200).send(res);
+    }
+  );
+
+  typedApp.post(
     '/knowledge/pills/:pillId/quiz/submit',
     {
       preHandler: [authMiddlewares.requireAuth, authMiddlewares.requireCsrf],
       schema: {
         tags: ['Knowledge'],
-        summary: 'Envia respostas do quiz de 3 perguntas e recebe feedback educativo',
+        summary: 'Envia respostas do quiz de 5 perguntas (opcional) e recebe feedback educativo',
         security: [{ cookieAuth: [], csrfToken: [] }],
         params: pillIdParamsSchema,
         body: submitQuizBodySchema,

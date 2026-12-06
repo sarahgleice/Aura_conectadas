@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, Copy, KeyRound, UserPlus } from 'lucide-react';
+import { AccessibilityTrigger } from '../components/AccessibilityPanel';
 import { AuraLogo } from '../components/AuraLogo';
 import { useAuth } from '../contexts/AuthContext';
 import { ApiError } from '../services/api';
@@ -60,6 +61,9 @@ export function RegisterPage() {
 
   return (
     <div className="auth-wrapper">
+      <a className="skip-link" href="#main-content">
+        Pular para o formulário de cadastro
+      </a>
       <section className="auth-brand-panel">
         <div className="aura-brand-lockup">
           <AuraLogo variant="full" size={44} alt="AURA" />
@@ -72,18 +76,21 @@ export function RegisterPage() {
           <h1 style={{ fontSize: '2.1rem', margin: 0, lineHeight: 1.2 }}>
             Crie sua conta apenas com um nome de avatar exclusivo.
           </h1>
-          <p style={{ color: '#ded9ff', margin: 0 }}>
+          <p className="hero-lead" style={{ margin: 0 }}>
             Sem e-mail, telefone ou CPF. Ao concluir o cadastro, você receberá uma chave pessoal de
             recuperação exibida uma única vez.
           </p>
         </div>
 
-        <p style={{ fontSize: '0.85rem', color: '#cfc9ff', margin: 0 }}>
+        <p className="hero-caption" style={{ margin: 0 }}>
           A chave é sua e não pode ser recuperada pela plataforma se for perdida.
         </p>
       </section>
 
-      <section className="auth-form-panel">
+      <main id="main-content" tabIndex={-1} className="auth-form-panel">
+        <div className="auth-topbar">
+          <AccessibilityTrigger variant="compact" />
+        </div>
         <div className="auth-card stack">
           {!recoveryKey ? (
             <>
@@ -152,7 +159,7 @@ export function RegisterPage() {
           ) : (
             <div className="stack" aria-live="polite">
               <div className="row">
-                <KeyRound size={22} />
+                <KeyRound size={22} aria-hidden="true" />
                 <h2 style={{ margin: 0 }}>Guarde sua chave de recuperação</h2>
               </div>
 
@@ -170,7 +177,7 @@ export function RegisterPage() {
                 className="btn btn-secondary"
                 onClick={() => void handleCopyKey()}
               >
-                {copied ? <Check size={18} /> : <Copy size={18} />}
+                {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
                 <span>{copied ? 'Chave copiada!' : 'Copiar chave de recuperação'}</span>
               </button>
 
@@ -197,7 +204,7 @@ export function RegisterPage() {
             </div>
           )}
         </div>
-      </section>
+      </main>
     </div>
   );
 }

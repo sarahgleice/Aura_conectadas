@@ -140,13 +140,16 @@ describe('Passo 3 — Perfil, Preferências (AURA Inclusive) e Dashboard (Integr
       expect(body.preferences).toMatchObject({
         fontSize: 'medium',
         contrastMode: 'normal',
+        themeMode: 'light',
         reducedMotion: false,
         lineSpacing: 'normal',
         letterSpacing: 'normal',
+        paragraphSpacing: 'normal',
         simplifiedLanguage: false,
         captionsEnabled: false,
         screenReaderOptimized: false,
         keyboardNavigation: false,
+        enhancedFocus: false,
       });
       expect(typeof body.preferences.updatedAt).toBe('string');
     });
@@ -333,6 +336,103 @@ describe('Passo 3 — Perfil, Preferências (AURA Inclusive) e Dashboard (Integr
         captionsEnabled: true,
       });
     });
+
+    it('deve persistir os quatro temas, sincronizar contrastMode, manter após logout/login e restaurar padrões', async () => {
+      const app = await createTestApp();
+      const auth = await registerAndGetAuth(app, 'tema.persistencia');
+
+      for (const expected of [
+        { themeMode: 'dark', contrastMode: 'normal' },
+        { themeMode: 'high_contrast_light', contrastMode: 'high' },
+        { themeMode: 'high_contrast_dark', contrastMode: 'high' },
+        { themeMode: 'light', contrastMode: 'normal' },
+      ] as const) {
+        const res = await app.inject({
+          method: 'PATCH',
+          url: '/users/me/preferences',
+          cookies: {
+            aura_session: auth.sessionCookie,
+            aura_csrf: auth.csrfCookie,
+          },
+          headers: { 'x-csrf-token': auth.csrfCookie },
+          payload: { themeMode: expected.themeMode },
+        });
+        expect(res.statusCode).toBe(200);
+        expect((res.json() as { preferences: Record<string, unknown> }).preferences).toMatchObject(
+          expected
+        );
+      }
+
+      const customPatch = await app.inject({
+        method: 'PATCH',
+        url: '/users/me/preferences',
+        cookies: {
+          aura_session: auth.sessionCookie,
+          aura_csrf: auth.csrfCookie,
+        },
+        headers: { 'x-csrf-token': auth.csrfCookie },
+        payload: {
+          themeMode: 'high_contrast_light',
+          paragraphSpacing: 'expanded',
+          enhancedFocus: true,
+        },
+      });
+      expect(customPatch.statusCode).toBe(200);
+
+      // Logout e novo login devem preservar tema e acessibilidade no banco
+      await app.inject({
+        method: 'POST',
+        url: '/auth/logout',
+        cookies: {
+          aura_session: auth.sessionCookie,
+          aura_csrf: auth.csrfCookie,
+        },
+        headers: { 'x-csrf-token': auth.csrfCookie },
+      });
+
+      const relogin = await app.inject({
+        method: 'POST',
+        url: '/auth/login',
+        payload: { avatarName: 'tema.persistencia', password: 'AuraPassword123' },
+      });
+      expect(relogin.statusCode).toBe(200);
+      const newCookies = extractCookies(relogin.headers['set-cookie']);
+
+      const dashRes = await app.inject({
+        method: 'GET',
+        url: '/dashboard',
+        cookies: { aura_session: newCookies.aura_session! },
+      });
+      expect(dashRes.statusCode).toBe(200);
+      expect((dashRes.json() as { preferences: Record<string, unknown> }).preferences).toMatchObject({
+        themeMode: 'high_contrast_light',
+        contrastMode: 'high',
+        paragraphSpacing: 'expanded',
+        enhancedFocus: true,
+      });
+
+      // Reset para padrão
+      const resetRes = await app.inject({
+        method: 'POST',
+        url: '/users/me/preferences/reset',
+        cookies: {
+          aura_session: newCookies.aura_session!,
+          aura_csrf: newCookies.aura_csrf!,
+        },
+        headers: { 'x-csrf-token': newCookies.aura_csrf! },
+      });
+      expect(resetRes.statusCode).toBe(200);
+      expect((resetRes.json() as { preferences: Record<string, unknown> }).preferences).toMatchObject({
+        themeMode: 'light',
+        contrastMode: 'normal',
+        fontSize: 'medium',
+        lineSpacing: 'normal',
+        letterSpacing: 'normal',
+        paragraphSpacing: 'normal',
+        reducedMotion: false,
+        enhancedFocus: false,
+      });
+    });
   });
 
   describe('Perfil Completo e Atualização (/users/me)', () => {
@@ -486,6 +586,7 @@ describe('Passo 3 — Perfil, Preferências (AURA Inclusive) e Dashboard (Integr
 
       const keys = dash.modules.map((m) => m.key);
       expect(keys).toEqual([
+        'learning_tracks',
         'knowledge_pills',
         'aura_agent',
         'behavioral_intelligence',

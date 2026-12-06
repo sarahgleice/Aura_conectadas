@@ -22,7 +22,10 @@ import type {
   SendMessageResult,
   UrgencyAssessment,
 } from './agent.types.js';
-import { buildAuraKnowledgeContext } from './knowledge-grounding.js';
+import {
+  buildAuraKnowledgeContext,
+  matchTracksByPillCategories,
+} from './knowledge-grounding.js';
 import { maskPersonalDataForExternalAI } from './privacy-sanitizer.js';
 import type { AIProvider } from './providers/ai-provider.types.js';
 import { SIMULATION_NOTICE, SimulatedAIProvider } from './providers/simulated-ai.provider.js';
@@ -479,6 +482,13 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         }
       }
       const recommendedPills = Array.from(recommendedPillsMap.values()).slice(0, 3);
+      const recommendedTracks =
+        urgency.level !== 'urgent' && recommendedPills.length > 0
+          ? matchTracksByPillCategories(
+              grounding.availableTracks,
+              recommendedPills.map((p) => p.category)
+            )
+          : [];
 
       const canRecordBehavioral =
         Boolean(behavioralConsent?.consented && behavioralConsent.trackAgentInteractions) &&
@@ -495,6 +505,7 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         promptInjectionDetected,
         recommendedLessons,
         recommendedPills,
+        recommendedTracks,
         identifiedSignals: situationAnalysis.signals,
         matchedThreatPatterns,
         attachmentMeta: validatedAttachment?.meta ?? null,

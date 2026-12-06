@@ -23,12 +23,29 @@ enum ContrastModePreference {
   @@map("contrast_mode_preference")
 }
 
+enum ThemeModePreference {
+  light
+  dark
+  high_contrast_light
+  high_contrast_dark
+
+  @@map("theme_mode_preference")
+}
+
 enum LineSpacingPreference {
   normal
   relaxed
   expanded
 
   @@map("line_spacing_preference")
+}
+
+enum ParagraphSpacingPreference {
+  normal
+  relaxed
+  expanded
+
+  @@map("paragraph_spacing_preference")
 }
 
 enum LetterSpacingPreference {
@@ -96,8 +113,61 @@ enum PointSourceType {
   pill_read
   pill_quiz_passed
   knowledge_badge_earned
+  external_course_completed
+  learning_track_completed
 
   @@map("point_source_type")
+}
+
+enum CoursePricingModel {
+  free_with_certificate
+  free_paid_certificate
+  free_with_conditions
+  paid
+
+  @@map("course_pricing_model")
+}
+
+enum CourseAvailabilityStatus {
+  available
+  temporarily_unavailable
+  archived
+  unverified
+
+  @@map("course_availability_status")
+}
+
+enum CourseModality {
+  online_self_paced
+  online_live
+  hybrid
+  in_person
+
+  @@map("course_modality")
+}
+
+enum UserCourseProgressStatus {
+  saved
+  in_progress
+  completed
+
+  @@map("user_course_progress_status")
+}
+
+enum EditorialFormat {
+  artigo
+  reflexao
+  historia
+  pergunta_provocadora
+  guia_pratico
+  lista_educativa
+  mitos_e_verdades
+  analise_digital
+  conscientizacao
+  entrevista_relato
+  serie
+
+  @@map("editorial_format")
 }
 
 enum CertificateStatus {
@@ -299,26 +369,37 @@ model User {
   threatOccurrences      ThreatOccurrence[]      @relation("ThreatOccurrenceReporter")
   threatRadarUpdates     ThreatRadarItem[]       @relation("ThreatRadarUpdater")
   threatAuditLogs        ThreatAuditLog[]
+  courseProgress         UserCourseProgress[]
+  pillFavorites          UserPillFavorite[]
+  pillReflections        UserPillReflection[]
+  pillAccessHistory      UserPillAccessHistory[]
+  educationPreference    UserEducationPreference?
+  updatedTracks          LearningTrack[]         @relation("TrackUpdater")
+  updatedCourses         ExternalCourse[]        @relation("CourseUpdater")
+  updatedPills           KnowledgePill[]         @relation("PillUpdater")
 
   @@map("users")
 }
 
 model UserPreferences {
-  id                    String                  @id @default(uuid()) @db.Uuid
-  userId                String                  @unique @map("user_id") @db.Uuid
-  fontSize              FontSizePreference      @default(medium) @map("font_size")
-  contrastMode          ContrastModePreference  @default(normal) @map("contrast_mode")
-  reducedMotion         Boolean                 @default(false) @map("reduced_motion")
-  lineSpacing           LineSpacingPreference   @default(normal) @map("line_spacing")
-  letterSpacing         LetterSpacingPreference @default(normal) @map("letter_spacing")
-  simplifiedLanguage    Boolean                 @default(false) @map("simplified_language")
-  captionsEnabled       Boolean                 @default(false) @map("captions_enabled")
-  screenReaderOptimized Boolean                 @default(false) @map("screen_reader_optimized")
-  keyboardNavigation    Boolean                 @default(false) @map("keyboard_navigation")
-  hideFromRanking       Boolean                 @default(false) @map("hide_from_ranking")
-  createdAt             DateTime                @default(now()) @map("created_at")
-  updatedAt             DateTime                @updatedAt @map("updated_at")
-  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String                     @id @default(uuid()) @db.Uuid
+  userId                String                     @unique @map("user_id") @db.Uuid
+  fontSize              FontSizePreference         @default(medium) @map("font_size")
+  contrastMode          ContrastModePreference     @default(normal) @map("contrast_mode")
+  themeMode             ThemeModePreference        @default(light) @map("theme_mode")
+  reducedMotion         Boolean                    @default(false) @map("reduced_motion")
+  lineSpacing           LineSpacingPreference      @default(normal) @map("line_spacing")
+  letterSpacing         LetterSpacingPreference    @default(normal) @map("letter_spacing")
+  paragraphSpacing      ParagraphSpacingPreference @default(normal) @map("paragraph_spacing")
+  simplifiedLanguage    Boolean                    @default(false) @map("simplified_language")
+  captionsEnabled       Boolean                    @default(false) @map("captions_enabled")
+  screenReaderOptimized Boolean                    @default(false) @map("screen_reader_optimized")
+  keyboardNavigation    Boolean                    @default(false) @map("keyboard_navigation")
+  enhancedFocus         Boolean                    @default(false) @map("enhanced_focus")
+  hideFromRanking       Boolean                    @default(false) @map("hide_from_ranking")
+  createdAt             DateTime                   @default(now()) @map("created_at")
+  updatedAt             DateTime                   @updatedAt @map("updated_at")
+  user                  User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_preferences")
 }
@@ -561,28 +642,50 @@ model AgentMessage {
 }
 
 model KnowledgePill {
-  id                   String                @id @default(uuid()) @db.Uuid
-  slug                 String                @unique @db.VarChar(120)
-  title                String                @db.VarChar(160)
+  id                   String                  @id @default(uuid()) @db.Uuid
+  slug                 String                  @unique @db.VarChar(120)
+  title                String                  @db.VarChar(160)
+  subtitle             String?                 @db.VarChar(260)
   description          String
   category             KnowledgeCategory
+  editorialFormat      EditorialFormat         @default(artigo) @map("editorial_format")
+  editorialCategoryId  String?                 @map("editorial_category_id") @db.Uuid
   content              Json
-  imageUrl             String?               @map("image_url")
-  estimatedReadMinutes Int                   @map("estimated_read_minutes")
-  attentionSignals     Json                  @map("attention_signals")
-  everydayExamples     Json                  @map("everyday_examples")
-  practicalGuidance    Json                  @map("practical_guidance")
+  imageUrl             String?                 @map("image_url")
+  estimatedReadMinutes Int                     @map("estimated_read_minutes")
+  attentionSignals     Json                    @map("attention_signals")
+  everydayExamples     Json                    @map("everyday_examples")
+  practicalGuidance    Json                    @map("practical_guidance")
+  highlights           Json?
+  reflectionQuestion   String?                 @map("reflection_question")
+  practicalSituation   String?                 @map("practical_situation")
+  practicalAction      String?                 @map("practical_action")
   references           Json
-  isDemoContent        Boolean               @default(true) @map("is_demo_content")
-  status               ContentPublishStatus  @default(published)
-  orderIndex           Int                   @map("order_index")
-  createdAt            DateTime              @default(now()) @map("created_at")
-  updatedAt            DateTime              @updatedAt @map("updated_at")
+  featured             Boolean                 @default(false)
+  quizOptional         Boolean                 @default(true) @map("quiz_optional")
+  authorName           String                  @default("Equipe Editorial AURA") @map("author_name") @db.VarChar(120)
+  publishedAt          DateTime?               @map("published_at")
+  scheduledPublishAt   DateTime?               @map("scheduled_publish_at")
+  relatedTrackId       String?                 @map("related_track_id") @db.Uuid
+  mediaResources       Json?                   @map("media_resources")
+  updatedById          String?                 @map("updated_by_id") @db.Uuid
+  isDemoContent        Boolean                 @default(true) @map("is_demo_content")
+  status               ContentPublishStatus    @default(published)
+  orderIndex           Int                     @map("order_index")
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+  editorialCategory    EditorialCategory?      @relation(fields: [editorialCategoryId], references: [id], onDelete: SetNull)
+  relatedTrack         LearningTrack?          @relation("PillRelatedTrack", fields: [relatedTrackId], references: [id], onDelete: SetNull)
+  updatedBy            User?                   @relation("PillUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
   questions            PillQuizQuestion[]
   reads                UserPillRead[]
   quizAttempts         UserPillQuizAttempt[]
+  favorites            UserPillFavorite[]
+  reflections          UserPillReflection[]
+  accessHistory        UserPillAccessHistory[]
 
   @@index([status, category, orderIndex])
+  @@index([status, editorialCategoryId, featured])
   @@map("knowledge_pills")
 }
 
@@ -980,4 +1083,206 @@ model ForumModerationEvent {
 
   @@index([userId, createdAt])
   @@map("forum_moderation_events")
+}
+
+model LearningCategory {
+  id          String          @id @default(uuid()) @db.Uuid
+  slug        String          @unique @db.VarChar(80)
+  name        String          @db.VarChar(120)
+  description String
+  orderIndex  Int             @map("order_index")
+  active      Boolean         @default(true)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  tracks      LearningTrack[]
+  courses     ExternalCourse[]
+
+  @@index([active, orderIndex])
+  @@map("learning_categories")
+}
+
+model ExternalPlatform {
+  id          String           @id @default(uuid()) @db.Uuid
+  slug        String           @unique @db.VarChar(80)
+  name        String           @db.VarChar(120)
+  officialUrl String           @map("official_url") @db.VarChar(400)
+  description String
+  trusted     Boolean          @default(true)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  courses     ExternalCourse[]
+
+  @@map("external_platforms")
+}
+
+model LearningTrack {
+  id                     String                @id @default(uuid()) @db.Uuid
+  slug                   String                @unique @db.VarChar(100)
+  title                  String                @db.VarChar(160)
+  description            String
+  objective              String
+  categoryId             String                @map("category_id") @db.Uuid
+  level                  DifficultyLevel       @default(beginner)
+  featured               Boolean               @default(false)
+  status                 ContentPublishStatus  @default(published)
+  orderIndex             Int                   @map("order_index")
+  relatedPillCategories  Json                  @map("related_pill_categories")
+  complementaryResources Json?                 @map("complementary_resources")
+  legacyLumeTrackSlug    String?               @map("legacy_lume_track_slug") @db.VarChar(80)
+  updatedById            String?               @map("updated_by_id") @db.Uuid
+  createdAt              DateTime              @default(now()) @map("created_at")
+  updatedAt              DateTime              @updatedAt @map("updated_at")
+  category               LearningCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  updatedBy              User?                 @relation("TrackUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  modules                LearningTrackModule[]
+  courses                ExternalCourse[]
+  relatedPills           KnowledgePill[]       @relation("PillRelatedTrack")
+
+  @@index([status, categoryId, orderIndex])
+  @@map("learning_tracks")
+}
+
+model LearningTrackModule {
+  id          String           @id @default(uuid()) @db.Uuid
+  trackId     String           @map("track_id") @db.Uuid
+  slug        String           @unique @db.VarChar(120)
+  title       String           @db.VarChar(160)
+  description String
+  orderIndex  Int              @map("order_index")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  track       LearningTrack    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  courses     ExternalCourse[]
+
+  @@index([trackId, orderIndex])
+  @@map("learning_track_modules")
+}
+
+model ExternalCourse {
+  id                  String                     @id @default(uuid()) @db.Uuid
+  slug                String                     @unique @db.VarChar(120)
+  title               String                     @db.VarChar(180)
+  description         String
+  coverImageUrl       String?                    @map("cover_image_url") @db.VarChar(500)
+  platformId          String                     @map("platform_id") @db.Uuid
+  officialUrl         String                     @map("official_url") @db.VarChar(500)
+  categoryId          String                     @map("category_id") @db.Uuid
+  trackId             String?                    @map("track_id") @db.Uuid
+  trackModuleId       String?                    @map("track_module_id") @db.Uuid
+  workloadHours       Int?                       @map("workload_hours")
+  level               DifficultyLevel            @default(beginner)
+  language            String                     @default("Português (PT-BR)") @db.VarChar(60)
+  modality            CourseModality             @default(online_self_paced)
+  prerequisites       String?
+  availabilityStatus  CourseAvailabilityStatus   @default(available) @map("availability_status")
+  lastVerifiedAt      DateTime?                  @map("last_verified_at")
+  pricingModel        CoursePricingModel         @map("pricing_model")
+  isFreeVerified      Boolean                    @default(false) @map("is_free_verified")
+  certificateInfo     String                     @map("certificate_info")
+  additionalCostsInfo String?                    @map("additional_costs_info")
+  featured            Boolean                    @default(false)
+  orderIndex          Int                        @default(0) @map("order_index")
+  updatedById         String?                    @map("updated_by_id") @db.Uuid
+  createdAt           DateTime                   @default(now()) @map("created_at")
+  updatedAt           DateTime                   @updatedAt @map("updated_at")
+  platform            ExternalPlatform           @relation(fields: [platformId], references: [id], onDelete: Restrict)
+  category            LearningCategory           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  track               LearningTrack?             @relation(fields: [trackId], references: [id], onDelete: SetNull)
+  trackModule         LearningTrackModule?       @relation(fields: [trackModuleId], references: [id], onDelete: SetNull)
+  updatedBy           User?                      @relation("CourseUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  userProgress        UserCourseProgress[]
+
+  @@index([availabilityStatus, categoryId, level])
+  @@index([trackId, orderIndex])
+  @@map("external_courses")
+}
+
+model UserCourseProgress {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  userId              String                   @map("user_id") @db.Uuid
+  courseId            String                   @map("course_id") @db.Uuid
+  saved               Boolean                  @default(false)
+  status              UserCourseProgressStatus @default(saved)
+  personalNotes       String?                  @map("personal_notes") @db.VarChar(1200)
+  certificateObtained Boolean                  @default(false) @map("certificate_obtained")
+  interestTag         String?                  @map("interest_tag") @db.VarChar(80)
+  startedAt           DateTime?                @map("started_at")
+  completedAt         DateTime?                @map("completed_at")
+  createdAt           DateTime                 @default(now()) @map("created_at")
+  updatedAt           DateTime                 @updatedAt @map("updated_at")
+  user                User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course              ExternalCourse           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId, status, saved])
+  @@map("user_course_progress")
+}
+
+model EditorialCategory {
+  id          String          @id @default(uuid()) @db.Uuid
+  slug        String          @unique @db.VarChar(80)
+  name        String          @db.VarChar(120)
+  description String
+  orderIndex  Int             @map("order_index")
+  active      Boolean         @default(true)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  pills       KnowledgePill[]
+
+  @@index([active, orderIndex])
+  @@map("editorial_categories")
+}
+
+model UserPillFavorite {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  pillId    String        @map("pill_id") @db.Uuid
+  createdAt DateTime      @default(now()) @map("created_at")
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pill      KnowledgePill @relation(fields: [pillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pillId])
+  @@index([userId, createdAt])
+  @@map("user_pill_favorites")
+}
+
+model UserPillReflection {
+  id         String        @id @default(uuid()) @db.Uuid
+  userId     String        @map("user_id") @db.Uuid
+  pillId     String        @map("pill_id") @db.Uuid
+  reflection String?       @db.VarChar(2000)
+  useful     Boolean?
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pill       KnowledgePill @relation(fields: [pillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pillId])
+  @@map("user_pill_reflections")
+}
+
+model UserPillAccessHistory {
+  id                  String        @id @default(uuid()) @db.Uuid
+  userId              String        @map("user_id") @db.Uuid
+  pillId              String        @map("pill_id") @db.Uuid
+  readProgressPercent Int           @default(0) @map("read_progress_percent")
+  lastAccessedAt      DateTime      @default(now()) @map("last_accessed_at")
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pill                KnowledgePill @relation(fields: [pillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pillId])
+  @@index([userId, lastAccessedAt])
+  @@map("user_pill_access_history")
+}
+
+model UserEducationPreference {
+  id                     String   @id @default(uuid()) @db.Uuid
+  userId                 String   @unique @map("user_id") @db.Uuid
+  personalizationEnabled Boolean  @default(true) @map("personalization_enabled")
+  preferredCategorySlugs Json?    @map("preferred_category_slugs")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_education_preferences")
 }

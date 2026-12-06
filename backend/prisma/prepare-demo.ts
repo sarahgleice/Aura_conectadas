@@ -5,6 +5,7 @@ import { seedKnowledgeContent } from '../src/modules/knowledge/knowledge.seed.js
 import { seedLumeContent } from '../src/modules/lume/lume.seed.js';
 import { seedReminderContents } from '../src/modules/reminders/reminders.seed.js';
 import { seedThreatsData } from '../src/modules/threats/threats.seed.js';
+import { seedEducationContent } from '../src/modules/tracks/tracks.seed.js';
 import {
   generateRecoveryKey,
   hashPassword,
@@ -74,15 +75,18 @@ async function ensureDemoAccount(options: {
         hideFromRanking: options.hideFromRanking,
       },
       update: {
+        themeMode: 'light',
         fontSize: 'medium',
         contrastMode: 'normal',
         reducedMotion: false,
         lineSpacing: 'normal',
         letterSpacing: 'normal',
+        paragraphSpacing: 'normal',
         simplifiedLanguage: false,
         captionsEnabled: false,
         screenReaderOptimized: false,
         keyboardNavigation: false,
+        enhancedFocus: false,
         hideFromRanking: options.hideFromRanking,
       },
     });
@@ -110,6 +114,7 @@ async function ensureDemoAccount(options: {
 async function main(): Promise<void> {
   await seedLumeContent(prisma);
   const knowledge = await seedKnowledgeContent(prisma);
+  const education = await seedEducationContent(prisma);
   await seedThreatsData(prisma);
   await seedReminderContents(prisma);
   await seedForumDemoPosts(prisma);
@@ -132,6 +137,7 @@ async function main(): Promise<void> {
     JSON.stringify({
       ok: true,
       knowledge,
+      education,
       demoAccountsReady: [
         { avatarName: participant.avatarName, role: participant.role },
         { avatarName: analyst.avatarName, role: analyst.role },

@@ -8,16 +8,25 @@ export interface PublicUser {
   updatedAt?: string;
 }
 
+export type ThemeMode = 'light' | 'dark' | 'high_contrast_light' | 'high_contrast_dark';
+export type FontSizeOption = 'small' | 'medium' | 'large' | 'extra_large';
+export type LineSpacingOption = 'normal' | 'relaxed' | 'expanded';
+export type LetterSpacingOption = 'normal' | 'increased';
+export type ParagraphSpacingOption = 'normal' | 'relaxed' | 'expanded';
+
 export interface UserPreferences {
-  fontSize: 'small' | 'medium' | 'large' | 'extra_large';
+  fontSize: FontSizeOption;
   contrastMode: 'normal' | 'high';
+  themeMode: ThemeMode;
   reducedMotion: boolean;
-  lineSpacing: 'normal' | 'relaxed' | 'expanded';
-  letterSpacing: 'normal' | 'increased';
+  lineSpacing: LineSpacingOption;
+  letterSpacing: LetterSpacingOption;
+  paragraphSpacing: ParagraphSpacingOption;
   simplifiedLanguage: boolean;
   captionsEnabled: boolean;
   screenReaderOptimized: boolean;
   keyboardNavigation: boolean;
+  enhancedFocus: boolean;
   hideFromRanking?: boolean;
   updatedAt: string;
 }
@@ -34,18 +43,47 @@ export type KnowledgeCategory =
   | 'autonomia_tecnologica'
   | 'trabalho_renda_e_tecnologia';
 
+export type EditorialFormat =
+  | 'artigo'
+  | 'reflexao'
+  | 'historia'
+  | 'pergunta_provocadora'
+  | 'guia_pratico'
+  | 'lista_educativa'
+  | 'mitos_e_verdades'
+  | 'analise_digital'
+  | 'conscientizacao'
+  | 'entrevista_relato'
+  | 'serie';
+
+export interface EditorialCategoryDto {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+}
+
 export interface KnowledgePillSummary {
   id: string;
   slug: string;
   title: string;
+  subtitle?: string | null;
   description: string;
   category: KnowledgeCategory;
   categoryLabel: string;
+  editorialFormat?: EditorialFormat;
+  editorialFormatLabel?: string;
+  editorialCategory?: { id: string; slug: string; name: string } | null;
   imageUrl: string | null;
   estimatedReadMinutes: number;
+  featured?: boolean;
+  quizOptional?: boolean;
+  authorName?: string;
+  publishedAt?: string | null;
   isDemoContent: boolean;
   isRead: boolean;
   readAt: string | null;
+  isFavorite?: boolean;
   quizPassed: boolean;
   bestScorePercent: number | null;
 }
@@ -58,7 +96,22 @@ export interface KnowledgePillDetail extends KnowledgePillSummary {
   attentionSignals: string[];
   everydayExamples: string[];
   practicalGuidance: string[];
+  highlights?: string[];
+  reflectionQuestion?: string | null;
+  practicalSituation?: string | null;
+  practicalAction?: string | null;
   references: string[];
+  privateReflection?: string | null;
+  usefulVote?: boolean | null;
+  readProgressPercent?: number;
+  relatedTrack?: { id: string; slug: string; title: string; categoryName: string } | null;
+  recommendedCourses?: Array<{
+    id: string;
+    title: string;
+    platformName: string;
+    pricingLabel: string;
+    officialUrl: string;
+  }>;
   questions: Array<{
     id: string;
     questionKey: string;
@@ -67,6 +120,96 @@ export interface KnowledgePillDetail extends KnowledgePillSummary {
     options: Array<{ key: 'A' | 'B' | 'C'; label: string }>;
   }>;
   relatedPills: KnowledgePillSummary[];
+}
+
+export type CoursePricingModel =
+  | 'free_with_certificate'
+  | 'free_paid_certificate'
+  | 'free_with_conditions'
+  | 'paid';
+
+export type CourseAvailabilityStatus =
+  | 'available'
+  | 'temporarily_unavailable'
+  | 'archived'
+  | 'unverified';
+
+export interface LearningCategoryDto {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  orderIndex: number;
+  active: boolean;
+}
+
+export interface ExternalPlatformDto {
+  id: string;
+  slug: string;
+  name: string;
+  officialUrl: string;
+  description: string;
+  trusted: boolean;
+}
+
+export interface CourseUserProgressDto {
+  saved: boolean;
+  status: 'saved' | 'in_progress' | 'completed';
+  personalNotes: string | null;
+  certificateObtained: boolean;
+  interestTag: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+}
+
+export interface ExternalCourseDto {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  coverImageUrl: string | null;
+  officialUrl: string;
+  externalHostingNotice: string;
+  platform: ExternalPlatformDto;
+  category: { id: string; slug: string; name: string };
+  track: { id: string; slug: string; title: string } | null;
+  trackModule: { id: string; title: string } | null;
+  workloadHours: number | null;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  levelLabel: string;
+  language: string;
+  modality: string;
+  modalityLabel: string;
+  prerequisites: string | null;
+  availabilityStatus: CourseAvailabilityStatus;
+  availabilityLabel: string;
+  lastVerifiedAt: string | null;
+  pricingModel: CoursePricingModel;
+  pricingLabel: string;
+  isFreeVerified: boolean;
+  certificateInfo: string;
+  additionalCostsInfo: string | null;
+  featured: boolean;
+  userProgress: CourseUserProgressDto | null;
+}
+
+export interface LearningTrackDto {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  objective: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  levelLabel: string;
+  featured: boolean;
+  status: 'draft' | 'published' | 'archived';
+  category: { id: string; slug: string; name: string };
+  coursesCount: number;
+  completedCoursesCount: number;
+  progressPercent: number;
+  relatedPillCategories: string[];
+  complementaryResources: Array<{ title: string; type: string; description: string }>;
+  legacyLumeTrackSlug: string | null;
 }
 
 export interface QuizSubmitResult {
@@ -263,6 +406,12 @@ export interface AgentMessageItem {
       disclaimer: string;
     };
     recommendedPills?: RecommendedPillRef[];
+    recommendedTracks?: Array<{
+      id: string;
+      slug: string;
+      title: string;
+      categoryName: string;
+    }>;
     identifiedSignals?: IdentifiedSituationSignal[];
     matchedThreatPatterns?: Array<{
       indicatorId: string;
@@ -521,6 +670,12 @@ export interface SafetyCheckItem {
   signals: IdentifiedSituationSignal[];
   practicalActions: string[];
   recommendedPills: RecommendedPillRef[];
+  recommendedTracks?: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    categoryName: string;
+  }>;
   matchedThreatPatterns: Array<{
     indicatorId: string;
     category: string;

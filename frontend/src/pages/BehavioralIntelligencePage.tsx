@@ -326,7 +326,14 @@ export function BehavioralIntelligencePage() {
                   <strong>{comp.area}</strong>
                   <span>{comp.levelPercent}%</span>
                 </div>
-                <div className="progress-track">
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label={comp.area}
+                  aria-valuenow={comp.levelPercent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
                   <div className="progress-fill" style={{ width: `${comp.levelPercent}%` }} />
                 </div>
                 <span className="muted" style={{ fontSize: '0.84rem' }}>

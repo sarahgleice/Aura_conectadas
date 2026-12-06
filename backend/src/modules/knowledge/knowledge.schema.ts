@@ -36,8 +36,39 @@ export const pillIdParamsSchema = z.object({
 
 export const listPillsQuerySchema = z.object({
   category: knowledgeCategorySchema.optional(),
+  editorialCategory: z.string().trim().max(80).optional(),
+  format: z
+    .enum([
+      'artigo',
+      'reflexao',
+      'historia',
+      'pergunta_provocadora',
+      'guia_pratico',
+      'lista_educativa',
+      'mitos_e_verdades',
+      'analise_digital',
+      'conscientizacao',
+      'entrevista_relato',
+      'serie',
+    ])
+    .optional(),
+  featured: z.enum(['true', 'false']).optional(),
+  favoritesOnly: z.enum(['true', 'false']).optional(),
   search: z.string().trim().max(100).optional(),
 });
+
+export const saveReflectionBodySchema = z
+  .object({
+    reflection: z.string().max(2000).nullable().optional(),
+    useful: z.boolean().nullable().optional(),
+  })
+  .strict();
+
+export const recordAccessBodySchema = z
+  .object({
+    readProgressPercent: z.number().int().min(0).max(100).optional(),
+  })
+  .strict();
 
 export const submitQuizBodySchema = z
   .object({
@@ -65,14 +96,30 @@ export const knowledgePillSummarySchema = z.object({
   id: z.string().uuid(),
   slug: z.string(),
   title: z.string(),
+  subtitle: z.string().nullable().optional(),
   description: z.string(),
   category: knowledgeCategorySchema,
   categoryLabel: z.string(),
+  editorialFormat: z.string().optional(),
+  editorialFormatLabel: z.string().optional(),
+  editorialCategory: z
+    .object({
+      id: z.string().uuid(),
+      slug: z.string(),
+      name: z.string(),
+    })
+    .nullable()
+    .optional(),
   imageUrl: z.string().nullable(),
   estimatedReadMinutes: z.number().int().positive(),
+  featured: z.boolean().optional(),
+  quizOptional: z.boolean().optional(),
+  authorName: z.string().optional(),
+  publishedAt: z.date().nullable().optional(),
   isDemoContent: z.boolean(),
   isRead: z.boolean(),
   readAt: z.date().nullable(),
+  isFavorite: z.boolean().optional(),
   quizPassed: z.boolean(),
   bestScorePercent: z.number().int().min(0).max(100).nullable(),
 });
@@ -85,6 +132,16 @@ export const listPillsResponseSchema = z.object({
       label: z.string(),
     })
   ),
+  editorialCategories: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        slug: z.string(),
+        name: z.string(),
+        description: z.string(),
+      })
+    )
+    .optional(),
 });
 
 export const pillDetailResponseSchema = z.object({
@@ -101,7 +158,34 @@ export const pillDetailResponseSchema = z.object({
     attentionSignals: z.array(z.string()),
     everydayExamples: z.array(z.string()),
     practicalGuidance: z.array(z.string()),
+    highlights: z.array(z.string()).optional(),
+    reflectionQuestion: z.string().nullable().optional(),
+    practicalSituation: z.string().nullable().optional(),
+    practicalAction: z.string().nullable().optional(),
     references: z.array(z.string()),
+    privateReflection: z.string().nullable().optional(),
+    usefulVote: z.boolean().nullable().optional(),
+    readProgressPercent: z.number().int().min(0).max(100).optional(),
+    relatedTrack: z
+      .object({
+        id: z.string().uuid(),
+        slug: z.string(),
+        title: z.string(),
+        categoryName: z.string(),
+      })
+      .nullable()
+      .optional(),
+    recommendedCourses: z
+      .array(
+        z.object({
+          id: z.string().uuid(),
+          title: z.string(),
+          platformName: z.string(),
+          pricingLabel: z.string(),
+          officialUrl: z.string(),
+        })
+      )
+      .optional(),
     questions: z.array(
       z.object({
         id: z.string().uuid(),

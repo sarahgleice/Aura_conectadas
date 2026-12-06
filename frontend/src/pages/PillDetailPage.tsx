@@ -1,236 +1,589 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ClipboardCheck, Clock, Eye } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  GraduationCap,
+  Heart,
+  HelpCircle,
+  Lock,
+  Share2,
+  Sparkles,
+  ThumbsDown,
+  ThumbsUp,
+} from 'lucide-react';
 import { ErrorState, LoadingState } from '../components/StateFeedback';
-import { usePreferences } from '../contexts/PreferencesContext';
 import { ApiError, apiRequest } from '../services/api';
-import type { HierarchyLevelInfo, KnowledgeBadgeItem, KnowledgePillDetail } from '../types/aura';
+import type { KnowledgePillDetail } from '../types/aura';
 
-interface MarkReadResponse {
-  pillId: string;
-  readAt: string;
+interface QuizSubmitResponse {
+  passed: boolean;
+  scorePercent: number;
+  correctCount: number;
+  totalQuestions: number;
   pointsAwarded: number;
-  totalUserPoints: number;
-  newlyEarnedBadges: KnowledgeBadgeItem[];
-  currentHierarchy: HierarchyLevelInfo;
+  reviewRecommendation: string | null;
+  adaptiveRecommendation?: {
+    tier: string;
+    message: string;
+    recommendMentoria: boolean;
+  };
+  questionFeedback: Array<{
+    questionId: string;
+    isCorrect: boolean;
+    feedback: string;
+  }>;
 }
 
 export function PillDetailPage() {
   const { pillId } = useParams<{ pillId: string }>();
-  const { preferences, updatePreferences } = usePreferences();
-
   const [pill, setPill] = useState<KnowledgePillDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [marking, setMarking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [readResult, setReadResult] = useState<MarkReadResponse | null>(null);
 
-  const loadPill = useCallback(async () => {
+  const [readPercent, setReadPercent] = useState(15);
+  const lastSentPercentRef = useRef(0);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [readDoneNotice, setReadDoneNotice] = useState<string | null>(null);
+
+  // Reflexão privada
+  const [reflectionText, setReflectionText] = useState('');
+  const [useful, setUseful] = useState<boolean | null>(null);
+  const [savingReflection, setSavingReflection] = useState(false);
+  const [reflectionNotice, setReflectionNotice] = useState<string | null>(null);
+
+  // Quiz opcional
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [submittingQuiz, setSubmittingQuiz] = useState(false);
+  const [quizResult, setQuizResult] = useState<QuizSubmitResponse | null>(null);
+  const [quizError, setQuizError] = useState<string | null>(null);
+
+  const sendAccessProgress = useCallback(
+    async (percent: number) => {
+      if (!pillId) return;
+      const clamped = Math.max(10, Math.min(100, Math.round(percent)));
+      if (clamped <= lastSentPercentRef.current && clamped !== 100) return;
+      lastSentPercentRef.current = clamped;
+      try {
+        await apiRequest(`/knowledge/pills/${pillId}/access`, {
+          method: 'POST',
+          body: JSON.stringify({ readProgressPercent: clamped }),
+        });
+      } catch {
+        // registro silencioso de progresso de leitura
+      }
+    },
+    [pillId]
+  );
+
+  const loadDetail = useCallback(async () => {
     if (!pillId) return;
     setLoading(true);
     setError(null);
+    lastSentPercentRef.current = 0;
     try {
       const res = await apiRequest<{ pill: KnowledgePillDetail }>(`/knowledge/pills/${pillId}`);
       setPill(res.pill);
+      setReflectionText(res.pill.privateReflection ?? '');
+      setUseful(res.pill.usefulVote ?? null);
+      void sendAccessProgress(15);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Erro ao carregar pílula.');
+      setError(err instanceof ApiError ? err.message : 'Não foi possível carregar esta publicação.');
     } finally {
       setLoading(false);
     }
-  }, [pillId]);
+  }, [pillId, sendAccessProgress]);
 
   useEffect(() => {
-    setReadResult(null);
-    void loadPill();
-  }, [loadPill]);
+    void loadDetail();
+  }, [loadDetail]);
 
-  const handleMarkRead = async () => {
-    if (!pillId) return;
-    setMarking(true);
-    setError(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) {
+        setReadPercent(100);
+        void sendAccessProgress(100);
+        return;
+      }
+      const pct = Math.min(100, Math.max(15, Math.round((window.scrollY / scrollable) * 100)));
+      setReadPercent(pct);
+      if (pct >= 95 && lastSentPercentRef.current < 100) {
+        void sendAccessProgress(100);
+      } else if (pct >= 55 && lastSentPercentRef.current < 55) {
+        void sendAccessProgress(55);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [sendAccessProgress]);
+
+  const handleToggleFavorite = async () => {
+    if (!pill) return;
     try {
-      const result = await apiRequest<MarkReadResponse>(`/knowledge/pills/${pillId}/read`, {
-        method: 'POST',
-      });
-      setReadResult(result);
-      setPill((prev) => (prev ? { ...prev, isRead: true, readAt: result.readAt } : prev));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Não foi possível registrar leitura.');
-    } finally {
-      setMarking(false);
+      const res = await apiRequest<{ isFavorite: boolean }>(
+        `/knowledge/pills/${pill.id}/favorite`,
+        { method: 'POST', body: JSON.stringify({}) }
+      );
+      setPill((prev) => (prev ? { ...prev, isFavorite: res.isFavorite } : prev));
+    } catch {
+      // mantém estado em erro transitório
     }
   };
 
-  if (loading) return <LoadingState label="Abrindo Pílula do Conhecimento..." />;
-  if (error && !pill) return <ErrorState message={error} onRetry={() => void loadPill()} />;
-  if (!pill) return null;
+  const handleShare = async () => {
+    if (!pill) return;
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: pill.title,
+          text: pill.subtitle ?? pill.description,
+          url,
+        });
+        setShareFeedback('Link compartilhado.');
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        setShareFeedback('Link da publicação copiado para a área de transferência.');
+      }
+    } catch {
+      setShareFeedback('Você pode copiar o link diretamente da barra do navegador.');
+    }
+  };
+
+  const handleMarkRead = async () => {
+    if (!pill) return;
+    try {
+      const res = await apiRequest<{ pointsAwarded: number }>(`/knowledge/pills/${pill.id}/read`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      setReadPercent(100);
+      await sendAccessProgress(100);
+      setReadDoneNotice(
+        res.pointsAwarded > 0
+          ? `Leitura concluída! +${res.pointsAwarded} pontos registrados no seu percurso.`
+          : 'Leitura registrada no seu histórico.'
+      );
+      setPill((prev) => (prev ? { ...prev, isRead: true } : prev));
+    } catch (err) {
+      setReadDoneNotice(
+        err instanceof ApiError ? err.message : 'Não foi possível registrar a conclusão.'
+      );
+    }
+  };
+
+  const handleSaveReflection = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!pill) return;
+    setSavingReflection(true);
+    setReflectionNotice(null);
+    try {
+      const res = await apiRequest<{ privacyNotice: string }>(
+        `/knowledge/pills/${pill.id}/reflection`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            reflection: reflectionText.trim() || null,
+            useful,
+          }),
+        }
+      );
+      setReflectionNotice(res.privacyNotice);
+    } catch (err) {
+      setReflectionNotice(
+        err instanceof ApiError ? err.message : 'Erro ao salvar sua reflexão privada.'
+      );
+    } finally {
+      setSavingReflection(false);
+    }
+  };
+
+  const handleQuizSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!pill) return;
+    setQuizError(null);
+    const payloadAnswers = pill.questions
+      .filter((q) => answers[q.id])
+      .map((q) => ({ questionId: q.id, selectedOptionKey: answers[q.id]! }));
+
+    if (payloadAnswers.length < pill.questions.length) {
+      setQuizError('Responda todas as perguntas do quiz opcional antes de enviar.');
+      return;
+    }
+
+    setSubmittingQuiz(true);
+    try {
+      const res = await apiRequest<QuizSubmitResponse>(`/knowledge/pills/${pill.id}/quiz/submit`, {
+        method: 'POST',
+        body: JSON.stringify({ answers: payloadAnswers }),
+      });
+      setQuizResult(res);
+    } catch (err) {
+      setQuizError(err instanceof ApiError ? err.message : 'Não foi possível enviar o quiz.');
+    } finally {
+      setSubmittingQuiz(false);
+    }
+  };
+
+  if (loading && !pill) return <LoadingState label="Abrindo publicação editorial..." />;
+  if (error || !pill) return <ErrorState message={error ?? 'Publicação não encontrada.'} onRetry={loadDetail} />;
 
   return (
-    <div className="stack" style={{ gap: '1.5rem' }}>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <Link to="/pills" className="btn btn-outline">
-          <ArrowLeft size={16} />
-          <span>Voltar para Pílulas</span>
-        </Link>
-
-        <div className="row" aria-label="Ajustes rápidos de leitura AURA Inclusive">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() =>
-              void updatePreferences({
-                fontSize: preferences.fontSize === 'large' ? 'medium' : 'large',
-              })
-            }
-          >
-            <Eye size={16} />
-            <span>{preferences.fontSize === 'large' ? 'Fonte padrão' : 'Ampliar fonte'}</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() =>
-              void updatePreferences({
-                contrastMode: preferences.contrastMode === 'high' ? 'normal' : 'high',
-              })
-            }
-          >
-            <span>
-              {preferences.contrastMode === 'high' ? 'Contraste padrão' : 'Alto contraste'}
+    <article className="editorial-article-shell stack" style={{ gap: '1.5rem' }}>
+      {/* Barra fixa de progresso de leitura */}
+      <div className="reading-progress-sticky stack" style={{ gap: '0.4rem' }}>
+        <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <Link to="/pills" className="btn btn-secondary">
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span>Voltar para a revista</span>
+          </Link>
+          <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+            <span className="muted" style={{ fontSize: '0.85rem' }}>
+              Progresso de leitura: <strong>{readPercent}%</strong>
             </span>
-          </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              aria-pressed={Boolean(pill.isFavorite)}
+              onClick={() => void handleToggleFavorite()}
+            >
+              <Heart size={15} aria-hidden="true" />
+              <span>{pill.isFavorite ? 'Favorito' : 'Favoritar'}</span>
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => void handleShare()}>
+              <Share2 size={15} aria-hidden="true" />
+              <span>Compartilhar</span>
+            </button>
+          </div>
+        </div>
+        <div className="progress-track" aria-label="Progresso de leitura">
+          <div className="progress-fill" style={{ width: `${readPercent}%` }} />
         </div>
       </div>
 
-      <article className="card stack" style={{ gap: '1.25rem' }}>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <div className="row">
-            <span className="pill-badge">{pill.categoryLabel}</span>
-            {pill.isDemoContent && <span className="pill-badge info">Conteúdo demonstrativo</span>}
-          </div>
-          <span className="muted row" style={{ gap: '0.35rem', fontSize: '0.9rem' }}>
-            <Clock size={15} /> {pill.estimatedReadMinutes} min de leitura
+      {shareFeedback && (
+        <div className="alert-box" role="status">
+          {shareFeedback}
+        </div>
+      )}
+
+      {/* Cabeçalho Editorial */}
+      <header className="editorial-cover-hero">
+        <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span className="editorial-kicker">
+            <Sparkles size={15} aria-hidden="true" />
+            <span>{pill.editorialCategory?.name ?? pill.categoryLabel}</span>
+          </span>
+          <span className="pill-badge hero-badge">
+            <Clock size={14} aria-hidden="true" />
+            <span>{pill.estimatedReadMinutes} min de leitura</span>
           </span>
         </div>
 
-        <div>
-          <h1 className="page-title">{pill.title}</h1>
-          <p className="page-subtitle">{pill.description}</p>
+        <h1 className="page-title" style={{ margin: 0, lineHeight: 1.2 }}>
+          {pill.title}
+        </h1>
+        {pill.subtitle && (
+          <p className="hero-lead" style={{ margin: 0, fontSize: '1.1rem' }}>
+            {pill.subtitle}
+          </p>
+        )}
+        <div className="row" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+          <span className="hero-caption">
+            Por {pill.authorName ?? 'Equipe Editorial AURA'}
+          </span>
+          {pill.publishedAt && (
+            <span className="hero-caption">
+              • Publicado em {new Date(pill.publishedAt).toLocaleDateString('pt-BR')}
+            </span>
+          )}
         </div>
+      </header>
 
-        <div className="alert-box">
-          <strong>Resumo:</strong> {pill.content.summary}
-        </div>
+      {/* Síntese / Resumo editorial */}
+      <section className="card stack" style={{ gap: '0.85rem' }}>
+        <p style={{ margin: 0, fontSize: '1.08rem', lineHeight: 1.65 }}>{pill.content.summary}</p>
+        {pill.highlights &&
+          pill.highlights.length > 0 &&
+          pill.highlights.map((quote) => (
+            <blockquote key={quote} className="editorial-pullquote">
+              {quote}
+            </blockquote>
+          ))}
+      </section>
 
+      {/* Seções do artigo */}
+      <section className="stack" style={{ gap: '1rem' }} aria-label="Corpo editorial">
         {pill.content.sections.map((section) => (
-          <section key={section.heading} className="stack" style={{ gap: '0.45rem' }}>
-            <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{section.heading}</h2>
-            <p style={{ margin: 0 }}>{section.body}</p>
-          </section>
+          <div key={section.heading} className="card stack" style={{ gap: '0.55rem' }}>
+            <h2 style={{ margin: 0, fontSize: '1.25rem' }}>{section.heading}</h2>
+            <p style={{ margin: 0, lineHeight: 1.7, whiteSpace: 'pre-line' }}>{section.body}</p>
+          </div>
         ))}
+      </section>
 
-        <div className="grid grid-2">
-          <section className="alert-box stack" style={{ gap: '0.5rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem' }}>Sinais de atenção</h3>
-            <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
-              {pill.attentionSignals.map((sig) => (
-                <li key={sig}>{sig}</li>
-              ))}
-            </ul>
-          </section>
+      {/* Sinais, exemplos e orientação prática */}
+      {(pill.attentionSignals.length > 0 ||
+        pill.everydayExamples.length > 0 ||
+        pill.practicalGuidance.length > 0) && (
+        <section className="grid grid-2" aria-label="Sinais e orientações práticas">
+          {pill.attentionSignals.length > 0 && (
+            <div className="card stack">
+              <h3 style={{ margin: 0 }}>Sinais para observar</h3>
+              <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
+                {pill.attentionSignals.map((sig) => (
+                  <li key={sig}>{sig}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {pill.practicalGuidance.length > 0 && (
+            <div className="card stack">
+              <h3 style={{ margin: 0 }}>Caminhos de cuidado</h3>
+              <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
+                {pill.practicalGuidance.map((guide) => (
+                  <li key={guide}>{guide}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
 
-          <section className="alert-box stack" style={{ gap: '0.5rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem' }}>Orientações práticas</h3>
-            <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
-              {pill.practicalGuidance.map((guide) => (
-                <li key={guide}>{guide}</li>
-              ))}
-            </ul>
-          </section>
+      {/* Pergunta provocadora, situação prática e pequena ação possível */}
+      {(pill.reflectionQuestion || pill.practicalSituation || pill.practicalAction) && (
+        <section className="card stack" style={{ gap: '0.85rem' }} aria-label="Reflexão aplicada">
+          {pill.reflectionQuestion && (
+            <div className="editorial-pullquote">
+              <strong>Pergunta provocadora:</strong> {pill.reflectionQuestion}
+            </div>
+          )}
+          {pill.practicalSituation && (
+            <div>
+              <strong>Situação do cotidiano:</strong>{' '}
+              <span className="muted">{pill.practicalSituation}</span>
+            </div>
+          )}
+          {pill.practicalAction && (
+            <div>
+              <strong>Pequena ação possível:</strong>{' '}
+              <span className="muted">{pill.practicalAction}</span>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Botão simples para concluir leitura sem quiz obrigatório */}
+      <section className="card row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+        <div>
+          <strong>Concluir leitura</strong>
+          <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
+            Você pode marcar este artigo como lido sem precisar responder a nenhum teste.
+          </p>
         </div>
-
-        {pill.everydayExamples.length > 0 && (
-          <section className="alert-box stack" style={{ gap: '0.5rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem' }}>Exemplos cotidianos</h3>
-            <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
-              {pill.everydayExamples.map((ex) => (
-                <li key={ex}>{ex}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {pill.references.length > 0 && (
-          <div className="muted" style={{ fontSize: '0.86rem' }}>
-            <strong>Referências:</strong> {pill.references.join(' • ')}
-          </div>
-        )}
-
-        {error && (
-          <div className="alert-box danger" role="alert">
-            {error}
-          </div>
-        )}
-
-        {readResult && (
-          <div className="alert-box success stack" role="status">
-            <strong>Leitura registrada com sucesso!</strong>
-            <span>
-              {readResult.pointsAwarded > 0
-                ? `+${readResult.pointsAwarded} pontos adicionados (total: ${readResult.totalUserPoints} pts).`
-                : `Leitura já registrada anteriormente (total: ${readResult.totalUserPoints} pts).`}
-            </span>
-            {readResult.newlyEarnedBadges.length > 0 && (
-              <span>
-                Medalhas desbloqueadas:{' '}
-                <strong>{readResult.newlyEarnedBadges.map((b) => b.name).join(', ')}</strong>
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="row" style={{ justifyContent: 'space-between', paddingTop: '0.5rem' }}>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={marking}
-            onClick={() => void handleMarkRead()}
-          >
-            <CheckCircle2 size={18} />
-            <span>
-              {marking
-                ? 'Registrando...'
-                : pill.isRead
-                  ? 'Leitura concluída'
-                  : 'Marcar como lida'}
-            </span>
-          </button>
-
-          <Link to={`/pills/${pill.id}/quiz`} className="btn btn-primary">
-            <ClipboardCheck size={18} />
-            <span>Responder Quiz de Compreensão (3 perguntas)</span>
-          </Link>
+        <button type="button" className="btn btn-primary" onClick={() => void handleMarkRead()}>
+          <CheckCircle2 size={16} aria-hidden="true" />
+          <span>{pill.isRead ? 'Leitura concluída' : 'Marcar como lida'}</span>
+        </button>
+      </section>
+      {readDoneNotice && (
+        <div className="alert-box" role="status">
+          {readDoneNotice}
         </div>
-      </article>
+      )}
 
-      {pill.relatedPills.length > 0 && (
-        <section className="card stack">
-          <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Conteúdos relacionados</h2>
-          <div className="grid grid-3">
-            {pill.relatedPills.map((rel) => (
-              <div key={rel.id} className="alert-box stack" style={{ justifyContent: 'space-between' }}>
-                <div>
-                  <span className="pill-badge">{rel.categoryLabel}</span>
-                  <h3 style={{ margin: '0.45rem 0 0', fontSize: '1rem' }}>{rel.title}</h3>
-                </div>
-                <Link to={`/pills/${rel.id}`} className="btn btn-outline">
-                  Abrir pílula
-                </Link>
+      {/* Caderno de Reflexão Privada */}
+      <section className="editorial-reflection-box stack" style={{ gap: '0.9rem' }}>
+        <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Caderno de Reflexão Privada</h2>
+          <span className="pill-badge success">
+            <Lock size={13} aria-hidden="true" /> 100% Privado
+          </span>
+        </div>
+        <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
+          Suas anotações pertencem somente a você. Nunca são publicadas na comunidade nem enviadas
+          para indicadores comportamentais ou rankings.
+        </p>
+
+        <form onSubmit={handleSaveReflection} className="stack" style={{ gap: '0.75rem' }}>
+          <div className="row" style={{ flexWrap: 'wrap', gap: '0.6rem' }}>
+            <span>Este conteúdo foi útil para você?</span>
+            <button
+              type="button"
+              className={`btn ${useful === true ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setUseful(true)}
+            >
+              <ThumbsUp size={15} aria-hidden="true" /> Sim, ajudou
+            </button>
+            <button
+              type="button"
+              className={`btn ${useful === false ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setUseful(false)}
+            >
+              <ThumbsDown size={15} aria-hidden="true" /> Não muito
+            </button>
+          </div>
+
+          <textarea
+            className="input"
+            rows={3}
+            placeholder="Escreva aqui o que essa leitura despertou em você (opcional e privado)..."
+            value={reflectionText}
+            onChange={(e) => setReflectionText(e.target.value)}
+          />
+
+          <div className="row">
+            <button type="submit" className="btn btn-primary" disabled={savingReflection}>
+              {savingReflection ? 'Salvando...' : 'Salvar reflexão privada'}
+            </button>
+          </div>
+        </form>
+
+        {reflectionNotice && (
+          <div className="alert-box" role="status">
+            {reflectionNotice}
+          </div>
+        )}
+      </section>
+
+      {/* Quiz Opcional (não bloqueante) */}
+      {pill.questions.length > 0 && (
+        <section className="card stack" style={{ gap: '0.9rem' }}>
+          <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <div className="stack" style={{ gap: '0.2rem' }}>
+              <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
+                Quiz opcional (não obrigatório para concluir a leitura)
+              </h2>
+              <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
+                Quer fixar os conceitos? Responda quando e se quiser.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowQuiz((prev) => !prev)}
+            >
+              <HelpCircle size={15} aria-hidden="true" />
+              <span>{showQuiz ? 'Ocultar quiz' : `Abrir quiz opcional (${pill.questions.length} questões)`}</span>
+            </button>
+          </div>
+
+          {showQuiz && (
+            <form onSubmit={handleQuizSubmit} className="stack" style={{ gap: '1rem' }}>
+              {pill.questions.map((q, idx) => (
+                <fieldset
+                  key={q.id}
+                  className="card stack"
+                  style={{ gap: '0.5rem', margin: 0 }}
+                >
+                  <legend style={{ fontWeight: 700 }}>
+                    {idx + 1}. {q.prompt}
+                  </legend>
+                  {q.options.map((opt) => (
+                    <label key={opt.key} className="row" style={{ cursor: 'pointer' }}>
+                      <input
+                        type="radio"
+                        name={`q-${q.id}`}
+                        value={opt.key}
+                        checked={answers[q.id] === opt.key}
+                        onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+
+              {quizError && <div className="alert-box">{quizError}</div>}
+
+              <div>
+                <button type="submit" className="btn btn-primary" disabled={submittingQuiz}>
+                  {submittingQuiz ? 'Enviando...' : 'Enviar respostas opcionais'}
+                </button>
               </div>
+            </form>
+          )}
+
+          {quizResult && (
+            <div className="alert-box stack" style={{ gap: '0.45rem' }}>
+              <strong>
+                Resultado: {quizResult.correctCount}/{quizResult.totalQuestions} acertos (
+                {quizResult.scorePercent}%)
+              </strong>
+              {quizResult.pointsAwarded > 0 && (
+                <span>+{quizResult.pointsAwarded} pontos adicionados!</span>
+              )}
+              {quizResult.reviewRecommendation && <span>{quizResult.reviewRecommendation}</span>}
+              {quizResult.adaptiveRecommendation?.recommendMentoria && (
+                <Link to="/agent" className="btn btn-secondary" style={{ width: 'fit-content' }}>
+                  Conversar com a Mentoria AURA
+                </Link>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Integração com Trilhas de Aprendizado */}
+      {(pill.relatedTrack || (pill.recommendedCourses && pill.recommendedCourses.length > 0)) && (
+        <section className="card stack" style={{ gap: '0.85rem' }} aria-label="Aprofunde em Trilhas">
+          <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
+            Aprofunde este tema nas Trilhas de Aprendizado
+          </h2>
+          {pill.relatedTrack && (
+            <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+              <div className="stack" style={{ gap: '0.2rem' }}>
+                <strong>{pill.relatedTrack.title}</strong>
+                <span className="muted" style={{ fontSize: '0.9rem' }}>
+                  Categoria: {pill.relatedTrack.categoryName}
+                </span>
+              </div>
+              <Link to={`/trilhas/${pill.relatedTrack.slug}`} className="btn btn-primary">
+                <GraduationCap size={16} aria-hidden="true" />
+                <span>Abrir trilha</span>
+              </Link>
+            </div>
+          )}
+
+          {pill.recommendedCourses && pill.recommendedCourses.length > 0 && (
+            <div className="grid grid-2">
+              {pill.recommendedCourses.map((course) => (
+                <Link
+                  key={course.id}
+                  to={`/trilhas/cursos/${course.id}`}
+                  className="card stack"
+                  style={{ textDecoration: 'none', gap: '0.25rem' }}
+                >
+                  <strong>{course.title}</strong>
+                  <span className="muted" style={{ fontSize: '0.85rem' }}>
+                    {course.platformName}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Leituras relacionadas */}
+      {pill.relatedPills && pill.relatedPills.length > 0 && (
+        <section className="card stack" style={{ gap: '0.75rem' }}>
+          <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Outras leituras na revista</h2>
+          <div className="row" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+            {pill.relatedPills.map((rel) => (
+              <Link key={rel.id} to={`/pills/${rel.id}`} className="btn btn-secondary">
+                <BookOpen size={15} aria-hidden="true" />
+                <span>{rel.title}</span>
+              </Link>
             ))}
           </div>
         </section>
       )}
-    </div>
+    </article>
   );
 }

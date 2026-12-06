@@ -46,18 +46,40 @@ export interface QuizQuestionOptionPublic {
   label: string;
 }
 
+export type EditorialFormat =
+  | 'artigo'
+  | 'reflexao'
+  | 'historia'
+  | 'pergunta_provocadora'
+  | 'guia_pratico'
+  | 'lista_educativa'
+  | 'mitos_e_verdades'
+  | 'analise_digital'
+  | 'conscientizacao'
+  | 'entrevista_relato'
+  | 'serie';
+
 export interface KnowledgePillSummary {
   id: string;
   slug: string;
   title: string;
+  subtitle?: string | null;
   description: string;
   category: KnowledgeCategory;
   categoryLabel: string;
+  editorialFormat?: EditorialFormat;
+  editorialFormatLabel?: string;
+  editorialCategory?: { id: string; slug: string; name: string } | null;
   imageUrl: string | null;
   estimatedReadMinutes: number;
+  featured?: boolean;
+  quizOptional?: boolean;
+  authorName?: string;
+  publishedAt?: Date | null;
   isDemoContent: boolean;
   isRead: boolean;
   readAt: Date | null;
+  isFavorite?: boolean;
   quizPassed: boolean;
   bestScorePercent: number | null;
 }
@@ -67,7 +89,22 @@ export interface KnowledgePillDetail extends KnowledgePillSummary {
   attentionSignals: string[];
   everydayExamples: string[];
   practicalGuidance: string[];
+  highlights?: string[];
+  reflectionQuestion?: string | null;
+  practicalSituation?: string | null;
+  practicalAction?: string | null;
   references: string[];
+  privateReflection?: string | null;
+  usefulVote?: boolean | null;
+  readProgressPercent?: number;
+  relatedTrack?: { id: string; slug: string; title: string; categoryName: string } | null;
+  recommendedCourses?: Array<{
+    id: string;
+    title: string;
+    platformName: string;
+    pricingLabel: string;
+    officialUrl: string;
+  }>;
   questions: Array<{
     id: string;
     questionKey: string;

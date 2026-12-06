@@ -1,8 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { BadRequestError, NotFoundError } from '../../shared/errors/app-error.js';
+import { sanitizeOptionalEditorialText } from '../tracks/content-sanitizer.js';
+import { PRICING_MODEL_LABELS } from '../tracks/tracks.service.js';
 import { BADGE_CATEGORY_LABELS, KNOWLEDGE_CATEGORY_LABELS } from './knowledge.seed.js';
 import type {
   AdaptiveLearningRecommendation,
+  EditorialFormat,
   HierarchyLevelCode,
   HierarchyLevelInfo,
   HierarchyOverview,
@@ -85,14 +88,61 @@ export const HIERARCHY_LEVELS: HierarchyLevelInfo[] = [
   },
 ];
 
+export const EDITORIAL_FORMAT_LABELS: Record<EditorialFormat, string> = {
+  artigo: 'Artigo',
+  reflexao: 'Reflexão curta',
+  historia: 'História cotidiana',
+  pergunta_provocadora: 'Pergunta provocadora',
+  guia_pratico: 'Guia prático',
+  lista_educativa: 'Lista educativa',
+  mitos_e_verdades: 'Mitos e verdades',
+  analise_digital: 'Análise de situação digital',
+  conscientizacao: 'Conscientização',
+  entrevista_relato: 'Entrevista / relato autorizado',
+  serie: 'Série',
+};
+
 export interface KnowledgeService {
   listPills(
     userId: string,
-    filters?: { category?: KnowledgeCategory; search?: string }
+    filters?: {
+      category?: KnowledgeCategory;
+      editorialCategory?: string;
+      format?: EditorialFormat;
+      featured?: string;
+      favoritesOnly?: string;
+      search?: string;
+    }
   ): Promise<{
     pills: KnowledgePillSummary[];
     categories: Array<{ key: KnowledgeCategory; label: string }>;
+    editorialCategories: Array<{ id: string; slug: string; name: string; description: string }>;
   }>;
+  getEditorialHome(userId: string): Promise<{
+    featuredPill: KnowledgePillSummary | null;
+    latestPills: KnowledgePillSummary[];
+    editorialCategories: Array<{ id: string; slug: string; name: string; description: string }>;
+    favorites: KnowledgePillSummary[];
+    history: Array<{ pill: KnowledgePillSummary; lastAccessedAt: Date; readProgressPercent: number }>;
+    recommendedTracks: Array<{ id: string; slug: string; title: string; description: string }>;
+    personalizationEnabled: boolean;
+  }>;
+  toggleFavorite(userId: string, pillId: string): Promise<{ pillId: string; isFavorite: boolean }>;
+  savePrivateReflection(
+    userId: string,
+    pillId: string,
+    input: { reflection?: string | null; useful?: boolean | null }
+  ): Promise<{
+    pillId: string;
+    reflection: string | null;
+    useful: boolean | null;
+    privacyNotice: string;
+  }>;
+  recordAccess(
+    userId: string,
+    pillId: string,
+    readProgressPercent?: number
+  ): Promise<{ pillId: string; readProgressPercent: number; lastAccessedAt: Date }>;
   getPillById(userId: string, pillId: string): Promise<KnowledgePillDetail>;
   markPillAsRead(userId: string, pillId: string): Promise<MarkReadResult>;
   submitQuiz(
@@ -216,13 +266,16 @@ async function collectUserKnowledgeMetrics(
       select: {
         fontSize: true,
         contrastMode: true,
+        themeMode: true,
         reducedMotion: true,
         lineSpacing: true,
         letterSpacing: true,
+        paragraphSpacing: true,
         simplifiedLanguage: true,
         captionsEnabled: true,
         screenReaderOptimized: true,
         keyboardNavigation: true,
+        enhancedFocus: true,
       },
     }),
     tx.agentConversation.count({ where: { userId } }),
@@ -246,13 +299,16 @@ async function collectUserKnowledgeMetrics(
   const preferencesCustomized = preferences
     ? preferences.fontSize !== 'medium' ||
       preferences.contrastMode !== 'normal' ||
+      preferences.themeMode !== 'light' ||
       preferences.reducedMotion ||
       preferences.lineSpacing !== 'normal' ||
       preferences.letterSpacing !== 'normal' ||
+      preferences.paragraphSpacing !== 'normal' ||
       preferences.simplifiedLanguage ||
       preferences.captionsEnabled ||
       preferences.screenReaderOptimized ||
-      preferences.keyboardNavigation
+      preferences.keyboardNavigation ||
+      preferences.enhancedFocus
     : false;
 
   return {
@@ -406,7 +462,7 @@ async function evaluateAndAwardKnowledgeBadges(
  */
 export function createKnowledgeService(prisma: PrismaClient): KnowledgeService {
   async function getAllPublishedPillsWithUserState(userId: string): Promise<KnowledgePillSummary[]> {
-    const [pills, reads, attempts] = await Promise.all([
+    const [pills, reads, attempts, favorites] = await Promise.all([
       prisma.knowledgePill.findMany({
         where: { status: 'published' },
         orderBy: { orderIndex: 'asc' },
@@ -414,10 +470,19 @@ export function createKnowledgeService(prisma: PrismaClient): KnowledgeService {
           id: true,
           slug: true,
           title: true,
+          subtitle: true,
           description: true,
           category: true,
+          editorialFormat: true,
+          editorialCategory: {
+            select: { id: true, slug: true, name: true },
+          },
           imageUrl: true,
           estimatedReadMinutes: true,
+          featured: true,
+          quizOptional: true,
+          authorName: true,
+          publishedAt: true,
           isDemoContent: true,
         },
       }),
@@ -429,9 +494,14 @@ export function createKnowledgeService(prisma: PrismaClient): KnowledgeService {
         where: { userId },
         select: { pillId: true, passed: true, scorePercent: true },
       }),
+      prisma.userPillFavorite.findMany({
+        where: { userId },
+        select: { pillId: true },
+      }),
     ]);
 
     const readMap = new Map(reads.map((r) => [r.pillId, r.readAt]));
+    const favoriteSet = new Set(favorites.map((f) => f.pillId));
     const quizMap = new Map<string, { passed: boolean; bestScore: number }>();
 
     for (const attempt of attempts) {
@@ -445,18 +515,28 @@ export function createKnowledgeService(prisma: PrismaClient): KnowledgeService {
     return pills.map((pill) => {
       const readAt = readMap.get(pill.id) ?? null;
       const quizInfo = quizMap.get(pill.id);
+      const format = pill.editorialFormat as EditorialFormat;
       return {
         id: pill.id,
         slug: pill.slug,
         title: pill.title,
+        subtitle: pill.subtitle,
         description: pill.description,
         category: pill.category,
         categoryLabel: KNOWLEDGE_CATEGORY_LABELS[pill.category],
+        editorialFormat: format,
+        editorialFormatLabel: EDITORIAL_FORMAT_LABELS[format] ?? format,
+        editorialCategory: pill.editorialCategory,
         imageUrl: pill.imageUrl,
         estimatedReadMinutes: pill.estimatedReadMinutes,
+        featured: pill.featured,
+        quizOptional: pill.quizOptional,
+        authorName: pill.authorName,
+        publishedAt: pill.publishedAt,
         isDemoContent: pill.isDemoContent,
         isRead: readAt !== null,
         readAt,
+        isFavorite: favoriteSet.has(pill.id),
         quizPassed: quizInfo?.passed ?? false,
         bestScorePercent: quizInfo ? quizInfo.bestScore : null,
       };
@@ -541,18 +621,39 @@ export function createKnowledgeService(prisma: PrismaClient): KnowledgeService {
 
   return {
     async listPills(userId, filters) {
-      const all = await getAllPublishedPillsWithUserState(userId);
+      const [all, editorialCategories] = await Promise.all([
+        getAllPublishedPillsWithUserState(userId),
+        prisma.editorialCategory.findMany({
+          where: { active: true },
+          orderBy: { orderIndex: 'asc' },
+          select: { id: true, slug: true, name: true, description: true },
+        }),
+      ]);
       const searchLower = filters?.search?.trim().toLowerCase();
 
       const filtered = all.filter((pill) => {
         if (filters?.category && pill.category !== filters.category) {
           return false;
         }
+        if (filters?.editorialCategory && pill.editorialCategory?.slug !== filters.editorialCategory) {
+          return false;
+        }
+        if (filters?.format && pill.editorialFormat !== filters.format) {
+          return false;
+        }
+        if (filters?.featured === 'true' && !pill.featured) {
+          return false;
+        }
+        if (filters?.favoritesOnly === 'true' && !pill.isFavorite) {
+          return false;
+        }
         if (searchLower && searchLower.length > 0) {
           const matches =
             pill.title.toLowerCase().includes(searchLower) ||
+            (pill.subtitle ?? '').toLowerCase().includes(searchLower) ||
             pill.description.toLowerCase().includes(searchLower) ||
-            pill.categoryLabel.toLowerCase().includes(searchLower);
+            pill.categoryLabel.toLowerCase().includes(searchLower) ||
+            (pill.editorialCategory?.name ?? '').toLowerCase().includes(searchLower);
           if (!matches) return false;
         }
         return true;
@@ -565,48 +666,229 @@ export function createKnowledgeService(prisma: PrismaClient): KnowledgeService {
         })
       );
 
-      return { pills: filtered, categories };
+      return { pills: filtered, categories, editorialCategories };
+    },
+
+    async getEditorialHome(userId) {
+      const [allPills, editorialCategories, historyRows, eduPref, tracks] = await Promise.all([
+        getAllPublishedPillsWithUserState(userId),
+        prisma.editorialCategory.findMany({
+          where: { active: true },
+          orderBy: { orderIndex: 'asc' },
+          select: { id: true, slug: true, name: true, description: true },
+        }),
+        prisma.userPillAccessHistory.findMany({
+          where: { userId },
+          orderBy: { lastAccessedAt: 'desc' },
+          take: 8,
+          select: { pillId: true, lastAccessedAt: true, readProgressPercent: true },
+        }),
+        prisma.userEducationPreference.findUnique({ where: { userId } }),
+        prisma.learningTrack.findMany({
+          where: { status: 'published', featured: true },
+          take: 4,
+          orderBy: { orderIndex: 'asc' },
+          select: { id: true, slug: true, title: true, description: true },
+        }),
+      ]);
+
+      const pillById = new Map(allPills.map((p) => [p.id, p]));
+      const featuredPill =
+        allPills.find((p) => p.slug === 'quando-o-cuidado-vira-controle') ??
+        allPills.find((p) => p.featured) ??
+        allPills[0] ??
+        null;
+      const latestPills = [...allPills].reverse();
+      const favorites = allPills.filter((p) => p.isFavorite);
+      const history = historyRows
+        .map((h) => {
+          const pill = pillById.get(h.pillId);
+          return pill
+            ? { pill, lastAccessedAt: h.lastAccessedAt, readProgressPercent: h.readProgressPercent }
+            : null;
+        })
+        .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+      return {
+        featuredPill,
+        latestPills,
+        editorialCategories,
+        favorites,
+        history,
+        recommendedTracks: tracks,
+        personalizationEnabled: eduPref?.personalizationEnabled ?? true,
+      };
+    },
+
+    async toggleFavorite(userId, pillId) {
+      const pill = await prisma.knowledgePill.findFirst({
+        where: { id: pillId, status: 'published' },
+        select: { id: true },
+      });
+      if (!pill) throw new NotFoundError('Pílula do Conhecimento não encontrada.');
+
+      const existing = await prisma.userPillFavorite.findUnique({
+        where: { userId_pillId: { userId, pillId } },
+      });
+      if (existing) {
+        await prisma.userPillFavorite.delete({ where: { id: existing.id } });
+        return { pillId, isFavorite: false };
+      }
+      await prisma.userPillFavorite.create({ data: { userId, pillId } });
+      return { pillId, isFavorite: true };
+    },
+
+    async savePrivateReflection(userId, pillId, input) {
+      const pill = await prisma.knowledgePill.findFirst({
+        where: { id: pillId, status: 'published' },
+        select: { id: true },
+      });
+      if (!pill) throw new NotFoundError('Pílula do Conhecimento não encontrada.');
+
+      const existing = await prisma.userPillReflection.findUnique({
+        where: { userId_pillId: { userId, pillId } },
+      });
+
+      const nextReflection =
+        input.reflection !== undefined
+          ? sanitizeOptionalEditorialText(input.reflection)
+          : existing?.reflection ?? null;
+      const nextUseful =
+        input.useful !== undefined ? input.useful : existing?.useful ?? null;
+
+      // Privacidade estrita: reflexões privadas nunca são publicadas nem enviadas a BehavioralEvent
+      const saved = await prisma.userPillReflection.upsert({
+        where: { userId_pillId: { userId, pillId } },
+        create: {
+          userId,
+          pillId,
+          reflection: nextReflection,
+          useful: nextUseful,
+        },
+        update: {
+          reflection: nextReflection,
+          useful: nextUseful,
+        },
+      });
+
+      return {
+        pillId,
+        reflection: saved.reflection,
+        useful: saved.useful,
+        privacyNotice:
+          'Sua reflexão é privada, visível apenas para você e nunca é publicada ou usada para classificação comportamental.',
+      };
+    },
+
+    async recordAccess(userId, pillId, readProgressPercent = 0) {
+      const pill = await prisma.knowledgePill.findFirst({
+        where: { id: pillId, status: 'published' },
+        select: { id: true },
+      });
+      if (!pill) throw new NotFoundError('Pílula do Conhecimento não encontrada.');
+
+      const existing = await prisma.userPillAccessHistory.findUnique({
+        where: { userId_pillId: { userId, pillId } },
+      });
+      const clamped = Math.max(0, Math.min(100, readProgressPercent));
+      const nextProgress = Math.max(existing?.readProgressPercent ?? 0, clamped);
+      const saved = await prisma.userPillAccessHistory.upsert({
+        where: { userId_pillId: { userId, pillId } },
+        create: { userId, pillId, readProgressPercent: nextProgress, lastAccessedAt: new Date() },
+        update: { readProgressPercent: nextProgress, lastAccessedAt: new Date() },
+      });
+      return {
+        pillId,
+        readProgressPercent: saved.readProgressPercent,
+        lastAccessedAt: saved.lastAccessedAt,
+      };
     },
 
     async getPillById(userId, pillId) {
-      const pill = await prisma.knowledgePill.findFirst({
-        where: { id: pillId, status: 'published' },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          description: true,
-          category: true,
-          content: true,
-          imageUrl: true,
-          estimatedReadMinutes: true,
-          attentionSignals: true,
-          everydayExamples: true,
-          practicalGuidance: true,
-          references: true,
-          isDemoContent: true,
-          questions: {
-            orderBy: { orderIndex: 'asc' },
-            select: {
-              id: true,
-              questionKey: true,
-              orderIndex: true,
-              prompt: true,
-              options: true,
+      const [pill, privateReflectionRow, accessRow] = await Promise.all([
+        prisma.knowledgePill.findFirst({
+          where: { id: pillId, status: 'published' },
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            subtitle: true,
+            description: true,
+            category: true,
+            content: true,
+            imageUrl: true,
+            estimatedReadMinutes: true,
+            attentionSignals: true,
+            everydayExamples: true,
+            practicalGuidance: true,
+            highlights: true,
+            reflectionQuestion: true,
+            practicalSituation: true,
+            practicalAction: true,
+            references: true,
+            isDemoContent: true,
+            relatedTrack: {
+              select: {
+                id: true,
+                slug: true,
+                title: true,
+                category: { select: { name: true } },
+              },
+            },
+            questions: {
+              orderBy: { orderIndex: 'asc' },
+              select: {
+                id: true,
+                questionKey: true,
+                orderIndex: true,
+                prompt: true,
+                options: true,
+              },
             },
           },
-        },
-      });
+        }),
+        prisma.userPillReflection.findUnique({
+          where: { userId_pillId: { userId, pillId } },
+          select: { reflection: true, useful: true },
+        }),
+        prisma.userPillAccessHistory.findUnique({
+          where: { userId_pillId: { userId, pillId } },
+          select: { readProgressPercent: true },
+        }),
+      ]);
 
       if (!pill) {
         throw new NotFoundError('Pílula do Conhecimento não encontrada.');
       }
 
+      // Registrar acesso recente sem bloquear leitura
+      await prisma.userPillAccessHistory.upsert({
+        where: { userId_pillId: { userId, pillId: pill.id } },
+        create: { userId, pillId: pill.id, readProgressPercent: 10, lastAccessedAt: new Date() },
+        update: { lastAccessedAt: new Date() },
+      });
+
+      const recommendedCoursesRaw = await prisma.externalCourse.findMany({
+        where: {
+          availabilityStatus: 'available',
+          ...(pill.relatedTrack ? { trackId: pill.relatedTrack.id } : {}),
+        },
+        take: 3,
+        orderBy: [{ featured: 'desc' }, { orderIndex: 'asc' }],
+        select: {
+          id: true,
+          title: true,
+          officialUrl: true,
+          pricingModel: true,
+          platform: { select: { name: true } },
+        },
+      });
+
       const allSummaries = await getAllPublishedPillsWithUserState(userId);
       const currentSummary = allSummaries.find((p) => p.id === pill.id)!;
       const relatedPills = allSummaries
         .filter((p) => p.id !== pill.id)
-        .sort((a, b) => Number(a.isRead) - Number(b.isRead))
+        .sort((a, b) => Number(b.category === pill.category) - Number(a.category === pill.category))
         .slice(0, 3);
 
       return {
@@ -615,7 +897,29 @@ export function createKnowledgeService(prisma: PrismaClient): KnowledgeService {
         attentionSignals: pill.attentionSignals as unknown as string[],
         everydayExamples: pill.everydayExamples as unknown as string[],
         practicalGuidance: pill.practicalGuidance as unknown as string[],
+        highlights: (pill.highlights as unknown as string[] | null) ?? [],
+        reflectionQuestion: pill.reflectionQuestion,
+        practicalSituation: pill.practicalSituation,
+        practicalAction: pill.practicalAction,
         references: pill.references as unknown as string[],
+        privateReflection: privateReflectionRow?.reflection ?? null,
+        usefulVote: privateReflectionRow?.useful ?? null,
+        readProgressPercent: accessRow?.readProgressPercent ?? 10,
+        relatedTrack: pill.relatedTrack
+          ? {
+              id: pill.relatedTrack.id,
+              slug: pill.relatedTrack.slug,
+              title: pill.relatedTrack.title,
+              categoryName: pill.relatedTrack.category.name,
+            }
+          : null,
+        recommendedCourses: recommendedCoursesRaw.map((c) => ({
+          id: c.id,
+          title: c.title,
+          platformName: c.platform.name,
+          pricingLabel: PRICING_MODEL_LABELS[c.pricingModel],
+          officialUrl: c.officialUrl,
+        })),
         questions: pill.questions.map((q) => {
           const storedOptions = q.options as unknown as QuizQuestionOptionStored[];
           return {

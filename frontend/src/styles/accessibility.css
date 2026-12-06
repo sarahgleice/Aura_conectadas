@@ -1,4 +1,8 @@
-/* Regras transversais da AURA Inclusive */
+/* ==========================================================================
+   Regras transversais da AURA Inclusive
+   Aplicadas globalmente via atributos data-aura-* em <html>
+   ========================================================================== */
+
 html[data-aura-font-size='small'] {
   --aura-font-scale: 0.9;
 }
@@ -35,6 +39,29 @@ html[data-aura-letter-spacing='increased'] {
   --aura-letter-spacing: 0.045em;
 }
 
+html[data-aura-paragraph-spacing='normal'] {
+  --aura-paragraph-spacing: 0.75rem;
+}
+
+html[data-aura-paragraph-spacing='relaxed'] {
+  --aura-paragraph-spacing: 1.25rem;
+}
+
+html[data-aura-paragraph-spacing='expanded'] {
+  --aura-paragraph-spacing: 1.8rem;
+}
+
+/* Espaçamento entre parágrafos em blocos de leitura e listas sem quebrar botões */
+html[data-aura-paragraph-spacing='relaxed'] p + p,
+html[data-aura-paragraph-spacing='expanded'] p + p,
+html[data-aura-paragraph-spacing='relaxed'] li + li,
+html[data-aura-paragraph-spacing='expanded'] li + li,
+html[data-aura-paragraph-spacing='relaxed'] main p,
+html[data-aura-paragraph-spacing='expanded'] main p {
+  margin-bottom: var(--aura-paragraph-spacing);
+}
+
+/* Redução de movimentos (preferência explícita ou do sistema) */
 html[data-aura-reduced-motion='true'] {
   --aura-transition-duration: 0ms;
 }
@@ -48,45 +75,125 @@ html[data-aura-reduced-motion='true'] *::after {
   scroll-behavior: auto !important;
 }
 
-html[data-aura-contrast='high'] {
-  --aura-offwhite: #0c0b18;
-  --aura-surface: #141226;
-  --aura-surface-alt: #1f1c38;
-  --aura-text: #ffffff;
-  --aura-text-muted: #e2defc;
-  --aura-border: #a18bff;
-  --aura-indigo: #a18bff;
-  --aura-indigo-dark: #c4b5ff;
-  --aura-violet-soft: #292452;
-  --aura-success: #5ce6ad;
-  --aura-success-bg: #103828;
-  --aura-warning: #ffd166;
-  --aura-warning-bg: #3b2a08;
-  --aura-danger: #ff7a90;
-  --aura-danger-bg: #3d121c;
-  --aura-info: #8cb4ff;
-  --aura-info-bg: #152447;
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-aura-reduced-motion='false']) {
+    --aura-transition-duration: 0ms;
+  }
 }
 
-html[data-aura-contrast='high'] .btn-primary,
-html[data-aura-contrast='high'] .btn-danger {
-  color: #0c0b18;
+/* Alto contraste (claro e escuro): identidade clara além de cor */
+html[data-aura-theme='high_contrast_light'] a:not(.btn):not(.sidebar-link),
+html[data-aura-theme='high_contrast_dark'] a:not(.btn):not(.sidebar-link) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+
+html[data-aura-theme='high_contrast_light'] .card-highlight,
+html[data-aura-theme='high_contrast_dark'] .card-highlight,
+html[data-aura-theme='high_contrast_light'] .tracks-hero,
+html[data-aura-theme='high_contrast_dark'] .tracks-hero,
+html[data-aura-theme='high_contrast_light'] .editorial-cover-hero,
+html[data-aura-theme='high_contrast_dark'] .editorial-cover-hero {
+  border: 2px solid var(--aura-border-strong);
+}
+
+html[data-aura-theme='high_contrast_light'] .card-highlight .progress-track {
+  border: 2px solid #ffffff;
+}
+
+html[data-aura-theme='high_contrast_light'] .public-header .btn,
+html[data-aura-theme='high_contrast_light'] .app-sidebar .btn,
+html[data-aura-theme='high_contrast_light'] .mobile-topbar .btn,
+html[data-aura-theme='high_contrast_light'] .card-highlight .btn,
+html[data-aura-theme='high_contrast_light'] .tracks-hero .btn,
+html[data-aura-theme='high_contrast_light'] .editorial-cover-hero .btn {
+  border-width: 2px;
+  border-color: #ffffff;
+}
+
+html[data-aura-theme='dark'] .btn-secondary,
+html[data-aura-theme='high_contrast_dark'] .public-header .btn,
+html[data-aura-theme='high_contrast_dark'] .app-sidebar .btn,
+html[data-aura-theme='high_contrast_dark'] .mobile-topbar .btn,
+html[data-aura-theme='high_contrast_dark'] .card-highlight .btn,
+html[data-aura-theme='high_contrast_dark'] .tracks-hero .btn,
+html[data-aura-theme='high_contrast_dark'] .editorial-cover-hero .btn {
+  border-color: var(--aura-border-strong);
+}
+
+.public-header :focus-visible,
+.app-sidebar :focus-visible,
+.mobile-topbar :focus-visible,
+.auth-brand-panel :focus-visible,
+.card-highlight :focus-visible,
+.tracks-hero :focus-visible,
+.editorial-cover-hero :focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #12112a;
+}
+
+html[data-aura-theme='high_contrast_light'] .btn,
+html[data-aura-theme='high_contrast_dark'] .btn {
+  border-width: 2px;
+  border-color: var(--aura-border-strong);
+}
+
+html[data-aura-theme='high_contrast_light'] .pill-badge,
+html[data-aura-theme='high_contrast_dark'] .pill-badge {
+  border-width: 2px;
+  font-weight: 700;
+}
+
+html[data-aura-theme='high_contrast_light'] .sidebar-link,
+html[data-aura-theme='high_contrast_dark'] .sidebar-link {
+  border: 1px solid transparent;
+}
+
+html[data-aura-theme='high_contrast_light'] .sidebar-link.active,
+html[data-aura-theme='high_contrast_dark'] .sidebar-link.active {
+  border-color: var(--aura-sidebar-active-text);
+}
+
+/* Foco acessível global e modos de destaque reforçado */
+:focus-visible {
+  outline: 3px solid var(--aura-focus-ring);
+  outline-offset: 2px;
 }
 
 html[data-aura-keyboard-nav='true'] :focus-visible,
-:focus-visible {
-  outline: 3px solid var(--aura-violet);
+html[data-aura-enhanced-focus='true'] :focus-visible,
+html[data-aura-theme='high_contrast_light'] :focus-visible,
+html[data-aura-theme='high_contrast_dark'] :focus-visible {
+  outline: 3px solid var(--aura-focus-ring);
   outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--aura-focus-ring-offset);
 }
 
 html[data-aura-keyboard-nav='true'] a:focus-visible,
 html[data-aura-keyboard-nav='true'] button:focus-visible,
 html[data-aura-keyboard-nav='true'] input:focus-visible,
 html[data-aura-keyboard-nav='true'] select:focus-visible,
-html[data-aura-keyboard-nav='true'] textarea:focus-visible {
-  outline: 4px solid #ffb703;
+html[data-aura-keyboard-nav='true'] textarea:focus-visible,
+html[data-aura-keyboard-nav='true'] summary:focus-visible,
+html[data-aura-keyboard-nav='true'] [tabindex]:focus-visible,
+html[data-aura-enhanced-focus='true'] a:focus-visible,
+html[data-aura-enhanced-focus='true'] button:focus-visible,
+html[data-aura-enhanced-focus='true'] input:focus-visible,
+html[data-aura-enhanced-focus='true'] select:focus-visible,
+html[data-aura-enhanced-focus='true'] textarea:focus-visible,
+html[data-aura-enhanced-focus='true'] summary:focus-visible,
+html[data-aura-enhanced-focus='true'] [tabindex]:focus-visible {
+  outline: 4px solid var(--aura-focus-ring);
   outline-offset: 3px;
-  box-shadow: 0 0 0 2px var(--aura-deep-blue);
+  box-shadow: 0 0 0 6px var(--aura-focus-ring-offset);
+}
+
+/* Conforto de leitura extra quando linguagem simplificada ou leitor de tela ativo */
+html[data-aura-simplified-language='true'] .page-subtitle,
+html[data-aura-screen-reader='true'] .page-subtitle {
+  max-width: 62ch;
 }
 
 .sr-only {
@@ -102,15 +209,17 @@ html[data-aura-keyboard-nav='true'] textarea:focus-visible {
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: -9999px;
   top: 0;
-  background: var(--aura-deep-blue);
-  color: #ffffff;
+  background: var(--aura-primary-bg);
+  color: var(--aura-on-primary);
+  border: 2px solid var(--aura-focus-ring-offset);
   padding: 0.75rem 1.25rem;
-  z-index: 1000;
+  z-index: 10050;
   border-radius: var(--aura-radius-sm);
-  font-weight: 600;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .skip-link:focus {

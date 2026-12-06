@@ -85,4 +85,33 @@ export async function registerPreferencesRoutes(
       return reply.status(200).send({ preferences });
     }
   );
+
+  typedApp.post(
+    '/users/me/preferences/reset',
+    {
+      preHandler: [authMiddlewares.requireAuth, authMiddlewares.requireCsrf],
+      schema: {
+        tags: ['Preferences'],
+        summary: 'Restaura as preferências visuais e de acessibilidade para os valores padrão',
+        description:
+          'Restaura tema, tipografia, espaçamento e recursos da AURA Inclusive para os padrões seguros da plataforma.',
+        security: [{ cookieAuth: [], csrfToken: [] }],
+        response: {
+          200: userPreferencesResponseSchema,
+          401: errorResponseSchema,
+          403: errorResponseSchema,
+          404: errorResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      if (!request.authUser) {
+        throw new UnauthorizedError('Usuária não autenticada.');
+      }
+
+      const preferences = await preferencesService.resetPreferences(request.authUser.id);
+
+      return reply.status(200).send({ preferences });
+    }
+  );
 }

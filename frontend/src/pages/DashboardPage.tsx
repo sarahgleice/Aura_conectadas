@@ -45,13 +45,13 @@ export function DashboardPage() {
       <section className="card card-highlight stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <div>
-            <span className="pill-badge" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}>
+            <span className="pill-badge hero-badge">
               @{data.profile.avatarName} • Nível {data.hierarchy.currentLevel.title}
             </span>
             <h1 className="page-title" style={{ marginTop: '0.65rem' }}>
               {data.greeting}
             </h1>
-            <p style={{ margin: '0.35rem 0 0', color: '#ded9ff', maxWidth: '64ch' }}>
+            <p className="hero-lead" style={{ margin: '0.35rem 0 0', maxWidth: '64ch' }}>
               {data.hierarchy.competencyFeedback}
             </p>
           </div>
@@ -75,7 +75,14 @@ export function DashboardPage() {
             </span>
             <span>{data.hierarchy.progressPercentToNext}%</span>
           </div>
-          <div className="progress-track" aria-label="Progresso da hierarquia">
+          <div
+            className="progress-track"
+            role="progressbar"
+            aria-label="Progresso da hierarquia"
+            aria-valuenow={data.hierarchy.progressPercentToNext}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <div
               className="progress-fill"
               style={{ width: `${data.hierarchy.progressPercentToNext}%` }}

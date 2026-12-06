@@ -23,10 +23,19 @@ export const MODULE_STATUS_LEGEND: DashboardData['moduleStatusLegend'] = {
 
 const PLATFORM_MODULES_CATALOG: DashboardModuleOverview[] = [
   {
+    key: 'learning_tracks',
+    name: 'Trilhas de Aprendizado',
+    description:
+      'Formação estruturada com cursos gratuitos de plataformas oficiais organizados por temas, módulos e níveis.',
+    path: '/trilhas',
+    status: 'available',
+    metrics: { itemsCount: 0, pendingAlertsCount: 0 },
+  },
+  {
     key: 'knowledge_pills',
     name: 'Pílulas do Conhecimento',
     description:
-      'Leituras diretas por tema, sinais de atenção, orientações práticas e quiz de compreensão.',
+      'Publicações editoriais curtas, histórias cotidianas e reflexões para estimular pensamento crítico e autonomia.',
     path: '/pills',
     status: 'available',
     metrics: { itemsCount: 0, pendingAlertsCount: 0 },
@@ -131,6 +140,7 @@ export function createDashboardService(
         radarCount,
         corroboratedThreatsCount,
         forumPostsCount,
+        learningTracksCount,
       ] = await Promise.all([
         prisma.user.findUnique({
           where: { id: userId },
@@ -154,6 +164,7 @@ export function createDashboardService(
           where: { verificationStatus: { in: ['corroborated', 'verified_authority'] } },
         }),
         prisma.forumPost.count({ where: { moderationStatus: { in: ['visible', 'restored'] } } }),
+        prisma.learningTrack.count({ where: { status: 'published' } }),
       ]);
 
       if (!user) {
@@ -224,6 +235,11 @@ export function createDashboardService(
         moduleStatusLegend: { ...MODULE_STATUS_LEGEND },
         modules: PLATFORM_MODULES_CATALOG.map((moduleItem) => {
           switch (moduleItem.key) {
+            case 'learning_tracks':
+              return {
+                ...moduleItem,
+                metrics: { itemsCount: learningTracksCount, pendingAlertsCount: 0 },
+              };
             case 'knowledge_pills':
               return {
                 ...moduleItem,
