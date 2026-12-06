@@ -1,4 +1,6 @@
-# Aura_conectadas
+# Aura_conectadas Hackthon 2026
+
+youtube: https://youtu.be/aAzqggRdRzE
 
 AURA — Inteligência e Autonomia Digital
 
