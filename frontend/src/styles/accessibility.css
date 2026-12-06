@@ -1,0 +1,119 @@
+/* Regras transversais da AURA Inclusive */
+html[data-aura-font-size='small'] {
+  --aura-font-scale: 0.9;
+}
+
+html[data-aura-font-size='medium'] {
+  --aura-font-scale: 1;
+}
+
+html[data-aura-font-size='large'] {
+  --aura-font-scale: 1.15;
+}
+
+html[data-aura-font-size='extra_large'] {
+  --aura-font-scale: 1.3;
+}
+
+html[data-aura-line-spacing='normal'] {
+  --aura-line-height: 1.55;
+}
+
+html[data-aura-line-spacing='relaxed'] {
+  --aura-line-height: 1.75;
+}
+
+html[data-aura-line-spacing='expanded'] {
+  --aura-line-height: 2;
+}
+
+html[data-aura-letter-spacing='normal'] {
+  --aura-letter-spacing: 0em;
+}
+
+html[data-aura-letter-spacing='increased'] {
+  --aura-letter-spacing: 0.045em;
+}
+
+html[data-aura-reduced-motion='true'] {
+  --aura-transition-duration: 0ms;
+}
+
+html[data-aura-reduced-motion='true'] *,
+html[data-aura-reduced-motion='true'] *::before,
+html[data-aura-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-aura-contrast='high'] {
+  --aura-offwhite: #0c0b18;
+  --aura-surface: #141226;
+  --aura-surface-alt: #1f1c38;
+  --aura-text: #ffffff;
+  --aura-text-muted: #e2defc;
+  --aura-border: #a18bff;
+  --aura-indigo: #a18bff;
+  --aura-indigo-dark: #c4b5ff;
+  --aura-violet-soft: #292452;
+  --aura-success: #5ce6ad;
+  --aura-success-bg: #103828;
+  --aura-warning: #ffd166;
+  --aura-warning-bg: #3b2a08;
+  --aura-danger: #ff7a90;
+  --aura-danger-bg: #3d121c;
+  --aura-info: #8cb4ff;
+  --aura-info-bg: #152447;
+}
+
+html[data-aura-contrast='high'] .btn-primary,
+html[data-aura-contrast='high'] .btn-danger {
+  color: #0c0b18;
+}
+
+html[data-aura-keyboard-nav='true'] :focus-visible,
+:focus-visible {
+  outline: 3px solid var(--aura-violet);
+  outline-offset: 3px;
+}
+
+html[data-aura-keyboard-nav='true'] a:focus-visible,
+html[data-aura-keyboard-nav='true'] button:focus-visible,
+html[data-aura-keyboard-nav='true'] input:focus-visible,
+html[data-aura-keyboard-nav='true'] select:focus-visible,
+html[data-aura-keyboard-nav='true'] textarea:focus-visible {
+  outline: 4px solid #ffb703;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--aura-deep-blue);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--aura-deep-blue);
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  z-index: 1000;
+  border-radius: var(--aura-radius-sm);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
