@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
+import { AuraLogo } from './components/AuraLogo';
 import { LoadingState } from './components/StateFeedback';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { PreferencesProvider } from './contexts/PreferencesContext';
@@ -80,7 +81,12 @@ function PublicOrProtectedProtectionRoute({ children }: { children: ReactNode })
             flexWrap: 'wrap',
           }}
         >
-          <strong>AURA — Central de Proteção (Acesso público sem cadastro)</strong>
+          <div className="row" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+            <AuraLogo variant="full" size={28} alt="AURA" />
+            <span style={{ fontSize: '0.92rem', color: '#ded9ff', fontWeight: 600 }}>
+              Central de Proteção (Acesso público sem cadastro)
+            </span>
+          </div>
           <div className="row">
             <Link to="/" className="btn btn-secondary">
               Início

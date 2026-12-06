@@ -22,6 +22,8 @@ export const REDACTED_PATHS = [
   '*.apiKey',
   '*.aiApiKey',
   '*.AI_API_KEY',
+  '*.geminiApiKey',
+  '*.GEMINI_API_KEY',
   '*.content',
   '*.message',
   '*.messages',

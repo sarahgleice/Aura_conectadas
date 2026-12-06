@@ -12,7 +12,11 @@ import {
 } from 'lucide-react';
 import { ErrorState, LoadingState } from '../components/StateFeedback';
 import { ApiError, apiRequest } from '../services/api';
-import type { DemoSafetyScenario, SafetyCheckItem } from '../types/aura';
+import type {
+  AgentStatusResponse,
+  DemoSafetyScenario,
+  SafetyCheckItem,
+} from '../types/aura';
 import { prepareImageFile, type PreparedImageAttachment } from '../utils/fileImage';
 
 const ATTENTION_LABELS: Record<SafetyCheckItem['attentionLevel'], { label: string; tone: string }> = {
@@ -24,6 +28,7 @@ const ATTENTION_LABELS: Record<SafetyCheckItem['attentionLevel'], { label: strin
 
 export function SafetyBumpsPage() {
   const navigate = useNavigate();
+  const [agentStatus, setAgentStatus] = useState<AgentStatusResponse | null>(null);
   const [scenarios, setScenarios] = useState<DemoSafetyScenario[]>([]);
   const [history, setHistory] = useState<SafetyCheckItem[]>([]);
   const [latestResult, setLatestResult] = useState<SafetyCheckItem | null>(null);
@@ -31,6 +36,7 @@ export function SafetyBumpsPage() {
   const [situationText, setSituationText] = useState('');
   const [selectedScenarioCode, setSelectedScenarioCode] = useState<string | undefined>(undefined);
   const [attachment, setAttachment] = useState<PreparedImageAttachment | null>(null);
+  const [allowExternalAi, setAllowExternalAi] = useState(true);
 
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
@@ -40,12 +46,14 @@ export function SafetyBumpsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [scRes, histRes] = await Promise.all([
+      const [scRes, histRes, statusRes] = await Promise.all([
         apiRequest<{ scenarios: DemoSafetyScenario[] }>('/safety-bumps/scenarios'),
         apiRequest<{ checks: SafetyCheckItem[] }>('/safety-bumps/history'),
+        apiRequest<AgentStatusResponse>('/agent/status'),
       ]);
       setScenarios(scRes.scenarios);
       setHistory(histRes.checks);
+      setAgentStatus(statusRes);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Erro ao carregar Lombadas de Segurança.');
     } finally {
@@ -85,6 +93,7 @@ export function SafetyBumpsPage() {
         body: JSON.stringify({
           ...(situationText.trim() ? { situationText: situationText.trim() } : {}),
           ...(selectedScenarioCode ? { scenarioCode: selectedScenarioCode } : {}),
+          ...(agentStatus?.providerMode === 'live' ? { allowExternalAi } : {}),
           ...(attachment
             ? {
                 attachment: {
@@ -119,7 +128,18 @@ export function SafetyBumpsPage() {
     <div className="stack" style={{ gap: '1.5rem' }}>
       <div className="page-header">
         <div>
-          <span className="pill-badge success">Ferramenta ativa de prevenção</span>
+          <div className="row">
+            <span className="pill-badge success">Ferramenta ativa de prevenção</span>
+            {agentStatus?.status === 'available' && agentStatus.providerMode === 'live' ? (
+              <span className="pill-badge info">
+                IA multimodal conectada ({agentStatus.model})
+              </span>
+            ) : (
+              <span className="pill-badge warning">
+                Análise indicativa local (modo simulado)
+              </span>
+            )}
+          </div>
           <h1 className="page-title" style={{ marginTop: '0.5rem' }}>
             Lombadas de Segurança
           </h1>
@@ -134,6 +154,23 @@ export function SafetyBumpsPage() {
           <span>Ir para Agente AURA</span>
         </Link>
       </div>
+
+      {agentStatus?.providerMode === 'live' && agentStatus.status === 'available' && (
+        <div className="alert-box info">
+          <label className="row" style={{ cursor: 'pointer', justifyContent: 'space-between' }}>
+            <span>
+              <strong>Consentimento para análise por IA externa:</strong> Autorizo enviar o texto
+              (com CPF/e-mail/telefone mascarados) e a captura opcional para o modelo multimodal{' '}
+              <code>{agentStatus.model}</code>.
+            </span>
+            <input
+              type="checkbox"
+              checked={allowExternalAi}
+              onChange={(e) => setAllowExternalAi(e.target.checked)}
+            />
+          </label>
+        </div>
+      )}
 
       {error && (
         <div className="alert-box danger" role="alert">
@@ -199,7 +236,13 @@ export function SafetyBumpsPage() {
 
             <button type="submit" className="btn btn-primary" disabled={analyzing}>
               <ShieldCheck size={17} aria-hidden="true" />
-              <span>{analyzing ? 'Analisando contexto...' : 'Analisar situação'}</span>
+              <span>
+                {analyzing
+                  ? attachment
+                    ? 'Analisando imagem e contexto...'
+                    : 'Analisando contexto...'
+                  : 'Analisar situação'}
+              </span>
             </button>
           </div>
 
@@ -239,11 +282,35 @@ export function SafetyBumpsPage() {
               <span className={`pill-badge ${ATTENTION_LABELS[latestResult.attentionLevel].tone}`}>
                 {ATTENTION_LABELS[latestResult.attentionLevel].label}
               </span>
+              {latestResult.analysisMode === 'live_ai' && (
+                <span className="pill-badge info">
+                  IA multimodal ({latestResult.model})
+                </span>
+              )}
+              {latestResult.analysisMode === 'local_fallback' && (
+                <span className="pill-badge warning">Fallback local seguro</span>
+              )}
               {latestResult.behavioralRecorded && (
                 <span className="pill-badge info">Integrado à Inteligência Comportamental</span>
               )}
             </div>
           </div>
+
+          {latestResult.fallbackNotice && (
+            <div className="alert-box warning">{latestResult.fallbackNotice}</div>
+          )}
+
+          {latestResult.aiSummary && (
+            <div className="alert-box info stack" style={{ gap: '0.35rem' }}>
+              <strong>Leitura contextual da IA ({latestResult.model}):</strong>
+              <span>{latestResult.aiSummary}</span>
+              {latestResult.imageInterpretation && (
+                <span className="muted" style={{ fontSize: '0.9rem' }}>
+                  <strong>Leitura da imagem anexada:</strong> {latestResult.imageInterpretation}
+                </span>
+              )}
+            </div>
+          )}
 
           {latestResult.detectedCategories && latestResult.detectedCategories.length > 0 && (
             <div className="stack" style={{ gap: '0.4rem' }}>

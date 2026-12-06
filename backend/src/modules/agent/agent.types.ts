@@ -54,6 +54,9 @@ export interface AgentExecutionMetadata {
   matchedThreatPatterns?: MatchedThreatPattern[];
   attachmentMeta?: ValidatedAttachmentMeta | null;
   behavioralRecorded?: boolean;
+  externalAiSkippedByConsent?: boolean;
+  maskedFieldsCount?: number;
+  sourcesUsed?: string[];
   situationAnalysis?: SituationAnalysisResult;
   structuredGuidance: AgentStructuredGuidance;
 }
@@ -94,6 +97,7 @@ export interface AgentModuleAvailability {
   status: 'in_development' | 'available' | 'unavailable';
   providerName: string;
   providerMode: 'live' | 'simulated';
+  model: string;
   supportsImageAnalysis: boolean;
   simulationNotice: string | null;
 }

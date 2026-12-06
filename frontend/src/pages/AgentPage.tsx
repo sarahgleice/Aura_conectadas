@@ -35,6 +35,7 @@ export function AgentPage() {
   const [newTitle, setNewTitle] = useState('');
   const [messageInput, setMessageInput] = useState(routeState?.prefillSituation ?? '');
   const [attachment, setAttachment] = useState<PreparedImageAttachment | null>(null);
+  const [allowExternalAi, setAllowExternalAi] = useState(true);
 
   const [loadingList, setLoadingList] = useState(true);
   const [loadingConv, setLoadingConv] = useState(false);
@@ -156,8 +157,10 @@ export function AgentPage() {
       const payload: {
         content: string;
         attachment?: { fileName: string; mimeType: string; dataBase64: string };
+        allowExternalAi?: boolean;
       } = {
         content: messageInput.trim(),
+        ...(agentStatus?.providerMode === 'live' ? { allowExternalAi } : {}),
       };
 
       if (attachment) {
@@ -233,8 +236,14 @@ export function AgentPage() {
           <div className="row">
             <Bot size={24} aria-hidden="true" />
             <h1 className="page-title">Mentoria AURA (Agente de Orientação)</h1>
-            {agentStatus?.providerMode === 'live' ? (
-              <span className="pill-badge success">IA conectada ({agentStatus.providerName})</span>
+            {agentStatus?.status === 'available' && agentStatus.providerMode === 'live' ? (
+              <span className="pill-badge success">
+                IA real ativa ({agentStatus.providerName} • {agentStatus.model})
+              </span>
+            ) : agentStatus?.status === 'unavailable' ? (
+              <span className="pill-badge danger">
+                IA externa sem credencial configurada
+              </span>
             ) : (
               <span className="pill-badge warning">Modo demonstrativo local (simulado)</span>
             )}
@@ -249,6 +258,30 @@ export function AgentPage() {
           Abrir Lombadas de Segurança
         </Link>
       </div>
+
+      {agentStatus?.providerMode === 'live' && agentStatus.status === 'available' && (
+        <div className="alert-box info stack" style={{ gap: '0.4rem' }}>
+          <label className="row" style={{ cursor: 'pointer', justifyContent: 'space-between' }}>
+            <span>
+              <strong>Consentimento para IA externa:</strong> Autorizo enviar este relato (com CPF,
+              e-mail e telefone mascarados automaticamente) e captura opcional ao modelo{' '}
+              <code>{agentStatus.model}</code> para análise contextual. Relatos não são enviados
+              para treinamento pela AURA.
+            </span>
+            <input
+              type="checkbox"
+              checked={allowExternalAi}
+              onChange={(e) => setAllowExternalAi(e.target.checked)}
+            />
+          </label>
+          {!allowExternalAi && (
+            <span className="muted" style={{ fontSize: '0.85rem' }}>
+              Consentimento desmarcado: suas mensagens serão analisadas apenas localmente (modo
+              simulado), sem envio ao provedor externo.
+            </span>
+          )}
+        </div>
+      )}
 
       {agentStatus?.simulationNotice && (
         <div className="alert-box warning" role="note">
@@ -511,6 +544,18 @@ export function AgentPage() {
                         </div>
                       )}
 
+                      {msg.metadata?.externalAiSkippedByConsent && (
+                        <span className="pill-badge info">
+                          Analisado localmente sem envio externo (por sua escolha)
+                        </span>
+                      )}
+
+                      {msg.metadata?.sourcesUsed && msg.metadata.sourcesUsed.length > 0 && (
+                        <span className="muted" style={{ fontSize: '0.78rem' }}>
+                          Fontes consultadas: {msg.metadata.sourcesUsed.join(' • ')}
+                        </span>
+                      )}
+
                       {msg.metadata?.isSimulated && (
                         <span className="muted" style={{ fontSize: '0.78rem' }}>
                           {msg.metadata.simulationNotice}
@@ -581,7 +626,13 @@ export function AgentPage() {
                     </label>
                     <button type="submit" className="btn btn-primary" disabled={sending}>
                       <Send size={16} aria-hidden="true" />
-                      <span>{sending ? 'Analisando...' : 'Enviar'}</span>
+                      <span>
+                        {sending
+                          ? attachment
+                            ? 'Analisando imagem e contexto...'
+                            : 'Analisando...'
+                          : 'Enviar'}
+                      </span>
                     </button>
                   </div>
                 </form>

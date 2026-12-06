@@ -279,6 +279,9 @@ export interface AgentMessageItem {
       sizeBytes: number;
     } | null;
     behavioralRecorded?: boolean;
+    externalAiSkippedByConsent?: boolean;
+    maskedFieldsCount?: number;
+    sourcesUsed?: string[];
     situationAnalysis?: {
       attentionLevel: AttentionLevel;
       detectedCategories?: Array<{ code: string; label: string }>;
@@ -301,6 +304,7 @@ export interface AgentStatusResponse {
   status: 'in_development' | 'available' | 'unavailable';
   providerName: string;
   providerMode: 'live' | 'simulated';
+  model: string;
   supportsImageAnalysis: boolean;
   simulationNotice: string | null;
 }
@@ -532,6 +536,14 @@ export interface SafetyCheckItem {
   limitationsNotice: string;
   behavioralRecorded: boolean;
   isDemoScenario: boolean;
+  analysisMode?: 'live_ai' | 'simulated' | 'local_fallback' | 'local_by_consent';
+  aiSummary?: string | null;
+  imageInterpretation?: string | null;
+  fallbackNotice?: string | null;
+  providerName?: string;
+  model?: string;
+  maskedFieldsCount?: number;
+  sourcesUsed?: string[];
   createdAt: string;
 }
 

@@ -293,7 +293,7 @@ export class SimulatedAIProvider implements AIProvider {
   public readonly name = 'aura-simulated-provider';
   public readonly mode = 'simulated' as const;
 
-  constructor(private readonly model = 'aura-simulated-v1') {}
+  constructor(public readonly model = 'aura-simulated-v1') {}
 
   isAvailable(): boolean {
     return true;

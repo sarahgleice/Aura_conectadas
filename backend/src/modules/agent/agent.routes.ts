@@ -198,7 +198,8 @@ export async function registerAgentRoutes(
         request.authUser.id,
         request.params.conversationId,
         request.body.content,
-        request.body.attachment
+        request.body.attachment,
+        { allowExternalAi: request.body.allowExternalAi }
       );
       return reply.status(201).send(result);
     }

@@ -22,8 +22,10 @@ import type {
   SendMessageResult,
   UrgencyAssessment,
 } from './agent.types.js';
-import { SIMULATION_NOTICE } from './providers/simulated-ai.provider.js';
+import { buildAuraKnowledgeContext } from './knowledge-grounding.js';
+import { maskPersonalDataForExternalAI } from './privacy-sanitizer.js';
 import type { AIProvider } from './providers/ai-provider.types.js';
+import { SIMULATION_NOTICE, SimulatedAIProvider } from './providers/simulated-ai.provider.js';
 import {
   analyzeSituationContext,
   DEMO_SAFETY_SCENARIOS,
@@ -52,7 +54,8 @@ export interface AgentService {
     userId: string,
     conversationId: string,
     content: string,
-    attachment?: SendMessageAttachmentInput
+    attachment?: SendMessageAttachmentInput,
+    options?: { allowExternalAi?: boolean }
   ): Promise<SendMessageResult>;
   closeConversation(userId: string, conversationId: string): Promise<AgentConversationSummary>;
   deleteConversation(userId: string, conversationId: string): Promise<void>;
@@ -241,10 +244,12 @@ function mapMessageItem(record: {
 }
 
 /**
- * Cria o serviço conversacional do Agente AURA com suporte a análise contextual, anexo e integração consentida.
+ * Cria o serviço conversacional da Mentoria AURA com IA generativa configurável,
+ * grounding no LUME/Central, sanitização de PII e consentimento explícito.
  */
 export function createAgentService(deps: AgentServiceDeps): AgentService {
   const { prisma, preferencesService, aiProvider } = deps;
+  const localFallbackProvider = new SimulatedAIProvider('aura-simulated-v1');
 
   return {
     async createConversation(userId: string, title?: string): Promise<AgentConversationSummary> {
@@ -325,7 +330,8 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
       userId: string,
       conversationId: string,
       content: string,
-      attachment?: SendMessageAttachmentInput
+      attachment?: SendMessageAttachmentInput,
+      options?: { allowExternalAi?: boolean }
     ): Promise<SendMessageResult> {
       const conversation = await prisma.agentConversation.findFirst({
         where: { id: conversationId, userId },
@@ -346,7 +352,7 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
 
       const validatedAttachment = attachment ? validateImageAttachment(attachment) : null;
 
-      const [preferences, recentMessages, behavioralConsent] = await Promise.all([
+      const [preferences, recentMessages, behavioralConsent, grounding] = await Promise.all([
         preferencesService.getOrCreatePreferences(userId),
         prisma.agentMessage.findMany({
           where: { conversationId },
@@ -364,6 +370,7 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
             trackAgentInteractions: true,
           },
         }),
+        buildAuraKnowledgeContext(prisma, userId),
       ]);
 
       const history = [...recentMessages].reverse();
@@ -374,7 +381,6 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         hasAttachment: Boolean(validatedAttachment),
       });
 
-      // Eleva urgência quando a análise contextual aponta risco alto/urgente
       const urgency: UrgencyAssessment =
         baseUrgency.level === 'routine' && situationAnalysis.signals.length > 0
           ? {
@@ -384,7 +390,7 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
             }
           : baseUrgency;
 
-      const [recommendedLessons, recommendedPills, matchedThreatPatterns] = await Promise.all([
+      const [recommendedLessons, baseRecommendedPills, matchedThreatPatterns] = await Promise.all([
         findRelevantLumeLessons(prisma, content, urgency),
         findRecommendedKnowledgePills(prisma, situationAnalysis, urgency),
         findCorroboratedThreatMatches(prisma, content),
@@ -392,21 +398,67 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
 
       const systemInstructions = buildAgentSystemInstructions({ preferences, urgency });
 
+      const useExternalLive =
+        aiProvider.mode === 'live' && options?.allowExternalAi !== false;
+      const skippedByConsent =
+        aiProvider.mode === 'live' && options?.allowExternalAi === false;
+
+      let maskedFieldsCount = 0;
       let providerOutput;
       try {
-        providerOutput = await aiProvider.generateReply({
-          systemInstructions,
-          history,
-          userMessage: content,
-          preferences,
-          urgency,
-          promptInjectionDetected,
-          recommendedLessons,
-          recommendedPills,
-          situationAnalysis,
-          matchedThreatPatterns,
-          attachment: validatedAttachment,
-        });
+        if (skippedByConsent) {
+          providerOutput = await localFallbackProvider.generateReply({
+            systemInstructions,
+            history,
+            userMessage: content,
+            preferences,
+            urgency,
+            promptInjectionDetected,
+            recommendedLessons,
+            recommendedPills: baseRecommendedPills,
+            situationAnalysis,
+            matchedThreatPatterns,
+            attachment: validatedAttachment,
+            knowledgeContext: grounding.promptBlock,
+          });
+        } else if (useExternalLive) {
+          const sanitizedUser = maskPersonalDataForExternalAI(content);
+          maskedFieldsCount = sanitizedUser.maskedFieldsCount;
+          const sanitizedHistory = history.map((msg) => ({
+            role: msg.role,
+            content: maskPersonalDataForExternalAI(msg.content).maskedText,
+          }));
+
+          providerOutput = await aiProvider.generateReply({
+            systemInstructions,
+            history: sanitizedHistory,
+            userMessage: sanitizedUser.maskedText,
+            preferences,
+            urgency,
+            promptInjectionDetected,
+            recommendedLessons,
+            recommendedPills: baseRecommendedPills,
+            situationAnalysis,
+            matchedThreatPatterns,
+            attachment: validatedAttachment,
+            knowledgeContext: grounding.promptBlock,
+          });
+        } else {
+          providerOutput = await aiProvider.generateReply({
+            systemInstructions,
+            history,
+            userMessage: content,
+            preferences,
+            urgency,
+            promptInjectionDetected,
+            recommendedLessons,
+            recommendedPills: baseRecommendedPills,
+            situationAnalysis,
+            matchedThreatPatterns,
+            attachment: validatedAttachment,
+            knowledgeContext: grounding.promptBlock,
+          });
+        }
       } catch (error) {
         if (error instanceof AppError) {
           throw error;
@@ -415,6 +467,18 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
           'O serviço do Agente AURA está temporariamente indisponível.'
         );
       }
+
+      // Garante que qualquer slug de pílula citado pelo LLM seja resolvido contra o banco real (zero alucinação)
+      const recommendedPillsMap = new Map(baseRecommendedPills.map((p) => [p.slug, p]));
+      for (const [slug, pillRef] of grounding.pillsBySlug.entries()) {
+        if (providerOutput.replyText.includes(slug) && !recommendedPillsMap.has(slug)) {
+          recommendedPillsMap.set(slug, {
+            ...pillRef,
+            reason: 'Recomendada com base no diálogo e no seu contexto no LUME.',
+          });
+        }
+      }
+      const recommendedPills = Array.from(recommendedPillsMap.values()).slice(0, 3);
 
       const canRecordBehavioral =
         Boolean(behavioralConsent?.consented && behavioralConsent.trackAgentInteractions) &&
@@ -435,6 +499,9 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         matchedThreatPatterns,
         attachmentMeta: validatedAttachment?.meta ?? null,
         behavioralRecorded: canRecordBehavioral,
+        externalAiSkippedByConsent: skippedByConsent,
+        maskedFieldsCount,
+        sourcesUsed: grounding.sourcesUsed,
         situationAnalysis,
         structuredGuidance: providerOutput.structuredGuidance,
       };
@@ -572,6 +639,7 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
           status: 'in_development',
           providerName: aiProvider.name,
           providerMode: aiProvider.mode,
+          model: aiProvider.model ?? 'aura-simulated-v1',
           supportsImageAnalysis: false,
           simulationNotice: SIMULATION_NOTICE,
         };
@@ -581,6 +649,7 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         status: aiProvider.isAvailable() ? 'available' : 'unavailable',
         providerName: aiProvider.name,
         providerMode: aiProvider.mode,
+        model: aiProvider.model ?? 'external-model',
         supportsImageAnalysis: aiProvider.isAvailable(),
         simulationNotice: null,
       };

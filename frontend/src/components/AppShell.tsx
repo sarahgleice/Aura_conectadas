@@ -75,10 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       <header className="mobile-topbar">
-        <div className="row">
-          <AuraLogo size={30} />
-          <strong>AURA</strong>
-        </div>
+        <AuraLogo variant="full" size={30} alt="AURA" />
         <button
           type="button"
           className="btn btn-secondary"
@@ -97,13 +94,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Navegação principal"
       >
         <div className="sidebar-brand">
-          <AuraLogo size={36} />
-          <div>
-            <strong style={{ display: 'block', fontSize: '1.05rem' }}>AURA</strong>
-            <span style={{ fontSize: '0.78rem', color: '#cfc9ff' }}>
-              Autonomia e Proteção Digital
-            </span>
-          </div>
+          <AuraLogo variant="full" size={36} alt="AURA" />
+          <span className="aura-brand-subtitle" style={{ fontSize: '0.78rem' }}>
+            Autonomia e Proteção Digital
+          </span>
         </div>
 
         <nav className="sidebar-nav">

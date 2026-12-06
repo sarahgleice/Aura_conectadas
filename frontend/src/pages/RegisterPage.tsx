@@ -61,12 +61,11 @@ export function RegisterPage() {
   return (
     <div className="auth-wrapper">
       <section className="auth-brand-panel">
-        <div className="row">
-          <AuraLogo size={42} />
-          <div>
-            <strong style={{ fontSize: '1.25rem', display: 'block' }}>AURA</strong>
-            <span style={{ fontSize: '0.85rem', color: '#cfc9ff' }}>Privacidade desde o início</span>
-          </div>
+        <div className="aura-brand-lockup">
+          <AuraLogo variant="full" size={44} alt="AURA" />
+          <span className="aura-brand-subtitle" style={{ fontSize: '0.85rem' }}>
+            Privacidade desde o início
+          </span>
         </div>
 
         <div className="stack" style={{ maxWidth: '460px' }}>

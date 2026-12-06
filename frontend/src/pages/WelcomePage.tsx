@@ -34,14 +34,11 @@ export function WelcomePage() {
             flexWrap: 'wrap',
           }}
         >
-          <div className="row">
-            <AuraLogo size={38} />
-            <div>
-              <strong style={{ fontSize: '1.2rem', display: 'block' }}>AURA</strong>
-              <span style={{ fontSize: '0.82rem', color: '#cfc9ff' }}>
-                Sua inteligência, sua autonomia • Equipe Atena Lav (Conectadas)
-              </span>
-            </div>
+          <div className="aura-brand-lockup">
+            <AuraLogo variant="full" size={40} alt="AURA" />
+            <span className="aura-brand-subtitle">
+              Sua inteligência, sua autonomia • Equipe Atena Lav (Conectadas)
+            </span>
           </div>
 
           <div className="row" style={{ flexWrap: 'wrap' }}>

@@ -32,6 +32,7 @@ export const sendMessageBodySchema = z
       .min(1, 'A mensagem não pode estar vazia.')
       .max(2000, 'A mensagem deve ter no máximo 2000 caracteres.'),
     attachment: imageAttachmentBodySchema.optional(),
+    allowExternalAi: z.boolean().optional(),
   })
   .strict();
 
@@ -126,6 +127,9 @@ export const agentExecutionMetadataSchema = z.object({
   matchedThreatPatterns: z.array(matchedThreatPatternSchema).optional(),
   attachmentMeta: attachmentMetaSchema.nullable().optional(),
   behavioralRecorded: z.boolean().optional(),
+  externalAiSkippedByConsent: z.boolean().optional(),
+  maskedFieldsCount: z.number().int().nonnegative().optional(),
+  sourcesUsed: z.array(z.string()).optional(),
   situationAnalysis: situationAnalysisSchema.optional(),
   structuredGuidance: structuredGuidanceSchema,
 });
@@ -171,6 +175,7 @@ export const agentStatusResponseSchema = z.object({
   status: z.enum(['in_development', 'available', 'unavailable']),
   providerName: z.string(),
   providerMode: z.enum(['live', 'simulated']),
+  model: z.string(),
   supportsImageAnalysis: z.boolean(),
   simulationNotice: z.string().nullable(),
 });

@@ -88,7 +88,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const behavioralService = createBehavioralService(prismaClient);
   const threatsService = createThreatsService(prismaClient);
   const socialService = createSocialService(prismaClient);
-  const safetyBumpsService = createSafetyBumpsService(prismaClient);
+  const safetyBumpsService = createSafetyBumpsService(prismaClient, aiProvider);
   const remindersService = createRemindersService(prismaClient);
   const forumService = createForumService(prismaClient);
 

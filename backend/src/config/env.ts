@@ -29,8 +29,12 @@ const rawEnvSchema = z.object({
   COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
   AUTH_RATE_LIMIT_TIME_WINDOW: z.string().trim().min(1).default('1 minute'),
-  AI_PROVIDER: z.enum(['simulated', 'openai_compatible']).default('simulated'),
+  AI_PROVIDER: z.enum(['simulated', 'gemini', 'openai_compatible']).default('simulated'),
   AI_API_KEY: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().trim().min(1).optional()
+  ),
+  GEMINI_API_KEY: z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
     z.string().trim().min(1).optional()
   ),
@@ -40,6 +44,7 @@ const rawEnvSchema = z.object({
   ),
   AI_MODEL: z.string().trim().min(1).default('aura-simulated-v1'),
   AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(15000),
+  AI_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(1),
   AGENT_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   AGENT_RATE_LIMIT_TIME_WINDOW: z.string().trim().min(1).default('1 minute'),
 });

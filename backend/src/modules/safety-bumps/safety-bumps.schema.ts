@@ -11,6 +11,7 @@ export const analyzeSafetySituationBodySchema = z
       .optional(),
     scenarioCode: z.string().trim().max(80).optional(),
     attachment: imageAttachmentBodySchema.optional(),
+    allowExternalAi: z.boolean().optional(),
   })
   .strict()
   .refine(
@@ -68,6 +69,16 @@ export const safetyCheckItemSchema = z.object({
   limitationsNotice: z.string(),
   behavioralRecorded: z.boolean(),
   isDemoScenario: z.boolean(),
+  analysisMode: z
+    .enum(['live_ai', 'simulated', 'local_fallback', 'local_by_consent'])
+    .optional(),
+  aiSummary: z.string().nullable().optional(),
+  imageInterpretation: z.string().nullable().optional(),
+  fallbackNotice: z.string().nullable().optional(),
+  providerName: z.string().optional(),
+  model: z.string().optional(),
+  maskedFieldsCount: z.number().int().nonnegative().optional(),
+  sourcesUsed: z.array(z.string()).optional(),
   createdAt: z.date(),
 });
 

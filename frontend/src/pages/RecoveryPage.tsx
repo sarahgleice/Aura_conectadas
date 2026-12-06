@@ -40,9 +40,11 @@ export function RecoveryPage() {
   return (
     <div className="auth-wrapper">
       <section className="auth-brand-panel">
-        <div className="row">
-          <AuraLogo size={42} />
-          <strong>AURA — Recuperação de Acesso</strong>
+        <div className="aura-brand-lockup">
+          <AuraLogo variant="full" size={42} alt="AURA" />
+          <span className="aura-brand-subtitle" style={{ fontSize: '0.85rem' }}>
+            Recuperação de Acesso
+          </span>
         </div>
 
         <div className="stack" style={{ maxWidth: '460px' }}>
